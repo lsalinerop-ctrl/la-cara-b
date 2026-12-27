@@ -2969,7 +2969,10 @@ See You Again|Wiz Khalifa ft. Charlie Puth|2015
 24K Magic|Bruno Mars|2016
 God's Plan|Drake|2018
 Watermelon Sugar|Harry Styles|2019
-Mood|24kGoldn ft. iann dior|2020`.split('\n').map(l=>{const[t,a,y,e]=l.split('|');return{t,a,y:+y,e:!!e}});
+Mood|24kGoldn ft. iann dior|2020
+NIGHTS LIKE THIS PT 2|The Kid LAROI|2024
+SAME THING|The Kid LAROI|2021
+LONELY AND F*CKED UP|The Kid LAROI|2021`.split('\n').map(l=>{const[t,a,y,e]=l.split('|');return{t,a,y:+y,e:!!e}});
 // Fondo animado: analiza el fragmento (sin tocar cómo suena) y baila con sus golpes
 const Fondo=(()=>{
 const FPS=100,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
@@ -3047,7 +3050,7 @@ const tres=(e,x='')=>`<div class="tres" data-e="${e}" ${x}></div>`;
 const plato=d=>`<div class="plato" style="${dc(d)}">`+tres('toca',`data-d="${d}"`)+'<button id="play" class="disc" data-a="play"><b>▶</b></button><svg class="brazo" viewBox="0 0 60 260" aria-hidden="true"><circle cx="37" cy="36" r="22" fill="#e8d3b4"/><path d="M37 36v128l-20 52" fill="none" stroke="#f7ead3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 200l-14 38 14 5 14-38z" fill="#22143a"/><circle cx="37" cy="36" r="9" fill="#22143a"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span></div>';
 const chip=(act,v,txt,on,dis)=>`<button data-a="${act}" data-v="${v}" aria-pressed="${!!on}" ${dis?'disabled':''}>${esc(txt)}</button>`;
 const hueco=(g,l)=>g===0?'Antes de '+SONGS[l[0]].y:g===l.length?'Después de '+SONGS[l[g-1]].y:'Entre '+SONGS[l[g-1]].y+' y '+SONGS[l[g]].y;
-const nor=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+const nor=s=>s.replace(/\*/g,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
 const base=t=>nor(t.replace(/\(.*?\)/g,' '))||nor(t);
 const despierto=()=>navigator.wakeLock?.request('screen').catch(()=>{});
 // Mensajes por dos servidores MQTT públicos a la vez; quien recibe descarta repetidos
@@ -3086,8 +3089,8 @@ const ronda=()=>{S.cur=draw1();S.pick={};S.guess={};S.env=[];S.orden=[];S.res={}
 // ¿Ha escrito bien título y artista? Tolera una errata por palabra
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
 const acierta=(txt,s)=>{const w=nor(txt||'').split(' ').filter(Boolean),hay=x=>w.some(y=>x===y||x.length>3&&lev(x,y)<2);
- const t=base(s.t).split(' '),bien=t.filter(hay).length/t.length;
- return bien>=.7&&s.a.split(/ ft\. | y |, | & /).some(a=>nor(a).split(' ').every(hay)||(nor(a).split(' ').length===2&&hay(nor(a).split(' ')[1])))};
+ const t=base(s.t).split(' ').filter((x,i,l)=>l.length<3||!/^(pt|part|parte)$/.test(x)),bien=t.filter(hay).length/t.length;
+ return bien>=.7&&s.a.split(/ ft\. | y |, | & /).some(a=>{const n=nor(a).split(' '),m=n.length>1&&/^(the|los|las|la|el)$/.test(n[0])?n.slice(1):n;return m.every(hay)||(m.length===2&&hay(m[1]))})};
 function recibe(m){if(parada)return;const id=typeof m.id==='string'&&m.id.slice(0,24);if(!id)return;
  if(m.a==='hola')return manda();
  if(m.a==='eco')return void(Number.isFinite(m.c)&&R.di('h',{eco:id,c:m.c,h:Date.now()}));
