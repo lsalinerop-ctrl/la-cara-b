@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>La cara B</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<html lang="es"><head><meta charset="utf-8"><title>Esto me suena</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
 <style>/* Funda de vinilo de los 70: amarillo, tinta, arcos de colores y un tocadiscos */
 :root{color-scheme:light;--bg:#ffc928;--ink:#22143a;--hot:#dc1f5c;--ora:#ff7a1a;--sea:#0a7a80;--cream:#fff3d6;--card:#fffdf7;--sol:#ffe08a}
@@ -54,7 +54,7 @@ button.disc:active:not(:disabled){transform:none;box-shadow:0 0 0 5px #f0dcc0,0 
 .gap.set{background:var(--sea);color:#fff;outline-style:solid;font-weight:700}.gap.set b{background:var(--bg);color:var(--ink)}.gap.set:disabled{opacity:1}.lista{display:grid;gap:10px}
 .gap:focus-visible{outline:3px solid var(--sea)}
 /* solución */
-.reveal{position:relative;overflow:hidden;background:var(--hot);color:#fff;border-radius:22px;padding:26px 20px;text-align:center;margin-bottom:16px;box-shadow:0 6px 0 #97103b}
+.reveal{position:relative;overflow:hidden;background:var(--r,var(--hot));color:#fff;border-radius:22px;padding:26px 20px;text-align:center;margin-bottom:16px;box-shadow:0 6px 0 color-mix(in srgb,var(--r,var(--hot)) 65%,#000)}
 .reveal::before{content:"";position:absolute;inset:-60%;background:repeating-conic-gradient(#ffffff17 0 9deg,#fff0 9deg 18deg)}.reveal>*{position:relative}
 .reveal .big{font-size:clamp(76px,22vw,136px);color:var(--bg);text-shadow:0 5px 0 var(--ink)}.reveal strong{display:block;font-size:23px;line-height:1.2;margin-top:8px}.reveal span{font-size:18px}
 .entra .reveal{animation:gira .6s cubic-bezier(.2,1.4,.4,1)}@keyframes gira{from{transform:perspective(700px) rotateY(90deg) scale(.8)}}
@@ -76,7 +76,7 @@ details{background:var(--card);border-radius:16px;padding:12px 16px;margin-botto
 #tuto{display:block;width:100%;max-width:520px;height:auto;aspect-ratio:1;margin:10px auto 14px;border-radius:16px;background:var(--ink)}
 .late:not(:disabled){animation:late 1s ease-in-out infinite}@keyframes late{50%{transform:scale(1.03)}}
 #gok{margin:8px 0 0;font-weight:700;min-height:1.45em}
-</style></head><body><main id="app"><h1>La cara B</h1><p>Cargando… Si no avanza, abre el juego en Chrome o Safari.</p></main>
+</style></head><body><main id="app"><h1>Esto me suena</h1><p>Cargando… Si no avanza, abre el juego en Chrome o Safari.</p></main>
 <script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2748,6 +2748,7 @@ const cab=(t,p='')=>`<header class="cab"><h1>${t}</h1>${p&&`<p>${p}</p>`}</heade
 const conf=()=>`<div class="conf" aria-hidden="true">${Array.from({length:46},(_,i)=>`<i style="left:${i*37%100}%;background:${['#dc1f5c','#ff7a1a','#0a7a80','#fff3d6','#7a2fd0'][i%5]};animation-delay:${(i*13%20)/10}s"></i>`).join('')}</div>`;
 const copa='<svg class="copa" viewBox="0 0 200 190" aria-hidden="true"><path d="M48 34H14c0 42 16 62 48 64M152 34h34c0 42-16 62-48 64" fill="none" stroke="#b97700" stroke-width="13"/><path d="M42 16h116c0 66-14 106-46 118v18h26v24H62v-24h26v-18C56 122 42 82 42 16z" fill="#ffc928"/><path d="M118 16h40c0 66-14 106-46 118v18h26v24h-32v-42c18-20 24-60 12-118z" fill="#e59a00"/><circle cx="100" cy="66" r="29" fill="#22143a"/><circle cx="100" cy="66" r="12" fill="#dc1f5c"/><circle cx="100" cy="66" r="3" fill="#fff3d6"/><path d="M48 170h104v16H48z" fill="#22143a"/></svg>';
 const DC=[["#160d26","#dc1f5c"],["#b00f34","#ffc928"],["#f3e6c8","#22143a"],["#5b1fa8","#fff3d6"],["#0a7a80","#fff3d6"],["#e85d04","#ffc928"],["#ffc928","#ffc928"],["#ff8fb3","#0a7a80"],["#1c2a78","#22143a"],["#dc1f5c","#ffffff"],["#2aa775","#ff6f91"],["#d99a12","#dc1f5c"]],dc=i=>{const c=DC[i%DC.length];return`--v:${c[0]};--g:${c[1]}`};
+const RC=['#0a7a80','#7a2fd0','#dc1f5c','#22143a','#c24a00','#1f5fbf','#7a2fd0','#8a1538','#4b2c9b','#0a7a80','#22143a','#0a7a80'],rc=i=>`style="--r:${RC[i%RC.length]}"`;
 const tres=(e,x='')=>`<div class="tres" data-e="${e}" ${x}></div>`;
 const plato=d=>`<div class="plato" style="${dc(d)}">`+tres('toca',`data-d="${d}"`)+'<button id="play" class="disc" data-a="play"><b>▶</b></button><svg class="brazo" viewBox="0 0 60 260" aria-hidden="true"><circle cx="37" cy="36" r="22" fill="#e8d3b4"/><path d="M37 36v128l-20 52" fill="none" stroke="#f7ead3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 200l-14 38 14 5 14-38z" fill="#22143a"/><circle cx="37" cy="36" r="9" fill="#22143a"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span></div>';
 const chip=(act,v,txt,on,dis)=>`<button data-a="${act}" data-v="${v}" aria-pressed="${!!on}" ${dis?'disabled':''}>${esc(txt)}</button>`;
@@ -2762,7 +2763,7 @@ const red=(sala,oye,alConectar)=>{const cs=BROKERS.map(u=>{const c=mqtt.connect(
  return{di:(t,d)=>{const m=JSON.stringify(d);cs.forEach(c=>c.connected&&c.publish('lacarab/'+sala+'/'+t,m))},ok:()=>cs.some(c=>c.connected)}};
 const marcador=(s,yo)=>`<div class="score">${s.teams.map((e,i)=>`<div class="eqp ${(yo??(s.modo==='turnos'?s.turn:-1))===i?'on':''}" style="--c:${EQ[i%8]}">${vin(i)}<strong>${esc(e.n)} · ${e.line.length}/${s.goal}</strong>${coins(e.f)}<span class="pista">${Array.from({length:s.goal},(_,k)=>`<i class="${k<e.line.length?'x':''}"></i>`).join('')}</span></div>`).join('')}</div>`;
 const ganan=s=>{const m=Math.max(...s.teams.map(t=>t.line.length));return s.teams.filter(t=>t.line.length===m).map(t=>t.n)};
-const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres cortito como Hugo? Este es tu tutorial:</p><video id="tuto" src="tutorial.mp4?v=1" poster="tutorial.jpg?v=1" controls playsinline preload="none" width="960" height="960" aria-label="Vídeo tutorial narrado y con subtítulos: cómo se juega a La cara B"></video><ol>
+const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres cortito como Hugo? Este es tu tutorial:</p><video id="tuto" src="tutorial.mp4?v=2" poster="tutorial.jpg?v=2" controls playsinline preload="none" width="960" height="960" aria-label="Vídeo tutorial narrado y con subtítulos: cómo se juega a Esto me suena"></video><ol>
 <li>La pantalla principal pone la música. Cada equipo juega desde su móvil.</li>
 <li>Todos empezáis con una canción en vuestra línea de tiempo y 2 fichas.</li>
 <li><strong>Todos a la vez:</strong> cada equipo coloca la misma canción en su propia línea. Quien acierta se la queda.</li>
@@ -2839,7 +2840,7 @@ const qr=()=>{if(!enlace)return`<p class="msg">Para que salga el QR, abre el jue
 const pie=()=>`<div class="row"><button data-a="deshacer" ${H.length?'':'disabled'}>Deshacer</button><button data-a="salir">${ask?'Toca otra vez para terminar':'Terminar partida'}</button></div><details><summary>Conectar otro móvil</summary>${qr()}</details>${reglas}`;
 const fila=(i,c,d)=>`<div class="eqp ${c}" style="--c:${EQ[i%8]}">${vin(i)}<strong>${esc(S.teams[i].n)}</strong><span>${d}</span></div>`;
 const V={
-sala(){const n=SONGS.filter(MAZOS[S.mazo][1]).length;return cab('La cara B','Éxitos de 1978 a 2026. ¿De qué año es la canción que suena?')+`<div class="dos"><div class="col"><section class="pan qrc">${qr()}<p class="msg">Un móvil por equipo: escanead y poned vuestro nombre</p></section>
+sala(){const n=SONGS.filter(MAZOS[S.mazo][1]).length;return cab('Esto me suena','Éxitos de 1978 a 2026. ¿De qué año es la canción que suena?')+`<div class="dos"><div class="col"><section class="pan qrc">${qr()}<p class="msg">Un móvil por equipo: escanead y poned vuestro nombre</p></section>
 <button class="main" data-a="empezar" ${S.teams.length?'':'disabled'}>${S.teams.length?'Empezar':'Esperando al primer equipo'}</button><div class="plato on adorno">${tres('toca','data-d="auto"')}<div class="disc spin"><b>♪</b></div></div></div>
 <div class="col"><section class="pan"><h2>Equipos</h2>${S.teams.length?S.teams.map((t,i)=>`<div class="team">${fila(i,'',mano().includes(i)?'Conectado':'Falta su móvil')}<button data-a="quitar" data-v="${i}" aria-label="Quitar ${esc(t.n)}">×</button></div>`).join(''):'<p>Todavía no ha entrado nadie.</p>'}
 <details ${S.names?'open':''}><summary>Sortear parejas o tríos</summary><label for="names">Nombres separados por comas</label><textarea id="names" rows="2">${esc(S.names)}</textarea>
@@ -2851,7 +2852,7 @@ juego(){const T=S.modo==='turnos',listo=T?S.pick[S.turn]!=null:S.orden.length>0,
 return cab(T?'Juega '+esc(S.teams[S.turn].n):'¿De qué año es?',T?'Los demás, atentos para robar.':'Colocad la canción en vuestro móvil.')+`<div class="dos"><section class="pan">${plato(S.ron)}<p id="est" class="msg" role="status"></p><div class="row"><button data-a="nosuena">No suena: otra canción</button></div></section>
 <div class="col"><section class="pan"><h2>En los móviles</h2><div class="score">${S.teams.map((e,i)=>fila(i,S.pick[i]!=null?'gana':'',S.pick[i]!=null?(T&&i!==S.turn?'¡Roba!':'¡Colocada!'):T&&i!==S.turn?'Puede robar':'Pensando…')).join('')}</div></section>
 <button class="main ${todos?'late':''}" data-a="girar" ${listo?'':'disabled'}>Dar la vuelta</button><section class="pan"><h2>Marcador</h2>${marcador(S)}</section>${pie()}</div></div>`},
-vuelta(){const s=SONGS[S.cur],ok=Object.values(S.res).some(x=>x.ok);return(ok?conf():'')+`<div class="dos"><div class="col"><div class="reveal">${tres('carta',`data-y="${s.y}" data-k="${S.ron}" data-d="${S.ron}" ${ok?'data-ok="1"':''}`)}<div class="big">${s.y}</div><strong>${esc(s.t)}</strong><span>${esc(s.a)}</span></div>
+vuelta(){const s=SONGS[S.cur],ok=Object.values(S.res).some(x=>x.ok);return(ok?conf():'')+`<div class="dos"><div class="col"><div class="reveal" ${rc(S.ron)}>${tres('carta',`data-y="${s.y}" data-k="${S.ron}" data-d="${S.ron}" ${ok?'data-ok="1"':''}`)}<div class="big">${s.y}</div><strong>${esc(s.t)}</strong><span>${esc(s.a)}</span></div>
 <button class="main" data-a="sigue">${S.teams.some(x=>x.line.length>=S.goal)?'Ver quién gana':'Siguiente canción'}</button><div class="row"><button data-a="play" id="play2">Escuchar otra vez</button></div></div>
 <div class="col"><section class="pan"><h2>¿Quién ha acertado?</h2><div class="score">${S.teams.map((e,i)=>fila(i,S.res[i]?.ok?'gana':'',S.res[i]?.ok?'¡Carta!':S.res[i]&&'ok' in S.res[i]?'No acierta':'No coloca')).join('')}</div>
 <p>Ficha extra por decir título y artista:</p><div class="row">${S.teams.map((e,i)=>chip('extra',i,(S.res[i]?.fi?'+1 ':'')+e.n,S.res[i]?.fi)).join('')}</div></section>
@@ -2890,7 +2891,7 @@ render()}
 
 function movil(sala){
 const yo=leer('carab-yo')||rid(16);guardar('carab-yo',yo);let P=null,N=0,fa='',kd=0,visto=0,cola=[],K=Date.now(),mio=null,ult='',gr=-1,tg;
-app.innerHTML='<div id="arr">'+cab('La cara B','Conectando con la partida…')+'</div><div id="dice" class="pan" hidden><h2>¿Qué canción es?</h2><label for="gx">Escribid título y artista para ganar 1 ficha</label><input id="gx" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false"><p id="gok" role="status"></p></div><div id="aba" class="lin"></div><p id="red" class="msg" role="status"></p>';
+app.innerHTML='<div id="arr">'+cab('Esto me suena','Conectando con la partida…')+'</div><div id="dice" class="pan" hidden><h2>¿Qué canción es?</h2><label for="gx">Escribid título y artista para ganar 1 ficha</label><input id="gx" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false"><p id="gok" role="status"></p></div><div id="aba" class="lin"></div><p id="red" class="msg" role="status"></p>';
 const R=red(sala,{t:'h',f(d){if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;pinta()}},()=>R.di('c',{id:yo,a:'hola'}));
 // El anfitrión solo acepta mensajes en orden, así que se reenvía toda la cola hasta que los confirma
 const di=m=>{m.id=yo;m.k=K=Math.max(K+1,Date.now());if(m.a==='pon'||m.a==='dice')cola=cola.filter(x=>x.a!==m.a);cola.push(m);R.di('c',m)};
@@ -2909,7 +2910,7 @@ const pinta=()=>{const t=P.dev?.[yo],e=P.teams[t];let a='',z='',dice=false;
    <div class="row"><button data-a="buy" aria-pressed="${sel==='buy'}" ${e.f<3||bloq?'disabled':''}>Comprar carta (3 fichas)</button>${T?`<button data-a="cambia" ${e.f<1||sel!=null?'disabled':''}>Cambiar canción (1 ficha)</button>`:''}</div>`}
   else if(!Number.isInteger(P.pick[P.turn]))z=`<p class="msg">${P.pick[P.turn]==='buy'?esc(col.n)+' compra la carta.':'Juega '+esc(col.n)+'. Cuando coloque, podréis robar.'}</p><h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`;
   else{const o={};for(const k in P.pick)if(+k!==t)o[P.pick[k]]=P.teams[k].n;z=`<h2>¿Robáis a ${esc(col.n)}?</h2><p>${e.f?'Si creéis que falla, tocad el hueco bueno. Cuesta 1 ficha.':'No os quedan fichas para robar.'}</p>${b0(col.line,sel,o,!e.f)}${sel!=null?'<div class="row"><button data-a="noroba">Mejor no robamos</button></div>':''}`}}
- if(P.fase==='vuelta'&&P.cur!=null){const s=SONGS[P.cur],r=P.res[t];a=(r?.ok?conf():'')+cab(r?.ok?'¡Carta para vosotros!':r&&'ok' in r?'Esta vez no':'Ronda terminada')+`<div class="reveal">${tres('carta',`data-y="${s.y}" data-k="${P.ron}" data-d="${P.ron}" ${r?.ok?'data-ok="1"':''}`)}<div class="big">${s.y}</div><strong>${esc(s.t)}</strong><span>${esc(s.a)}</span></div>${r?.fi?'<p class="msg">Título y artista bien: +1 ficha.</p>':''}`;z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div><p></p>${marcador(P,t)}`}
+ if(P.fase==='vuelta'&&P.cur!=null){const s=SONGS[P.cur],r=P.res[t];a=(r?.ok?conf():'')+cab(r?.ok?'¡Carta para vosotros!':r&&'ok' in r?'Esta vez no':'Ronda terminada')+`<div class="reveal" ${rc(P.ron)}>${tres('carta',`data-y="${s.y}" data-k="${P.ron}" data-d="${P.ron}" ${r?.ok?'data-ok="1"':''}`)}<div class="big">${s.y}</div><strong>${esc(s.t)}</strong><span>${esc(s.a)}</span></div>${r?.fi?'<p class="msg">Título y artista bien: +1 ficha.</p>':''}`;z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div><p></p>${marcador(P,t)}`}
  if(P.fase==='fin'){const w=ganan(P);a=(w.includes(e.n)?conf():'')+cab(w.includes(e.n)?(w.length>1?'¡Empate!':'¡Habéis ganado!'):'Gana '+esc(w.join(' y ')))+(w.includes(e.n)?`<div class="podio">${tres('copa',`data-d="${P.ron}"`)}${copa}</div>`:'')+marcador(P,t);z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`}}
  if(gr!==P.ron){gr=P.ron;kd=0;$('gx').value='';clearTimeout(tg)}
  $('dice').hidden=!dice;$('gok').textContent=!$('gx').value.trim()?'':kd&&(P.ack?.[yo]||0)>=kd?'✓ Guardado. Se comprueba al dar la vuelta.':'Enviando…';const h=a+'\u0000'+z;if(h!==ult){const foco=document.activeElement?.id==='nom';ult=h;const f=P.fase+P.ron;app.className=f!==fa?'entra':'';if(f!==fa)scrollTo(0,0);fa=f;$('arr').innerHTML=a;$('aba').innerHTML=z;window.E3D?.monta();if(foco&&$('nom')){$('nom').focus();$('nom').setSelectionRange(99,99)}}};
@@ -2921,4 +2922,4 @@ app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||!
 $('gx').addEventListener('input',()=>{clearTimeout(tg);const ron=P.ron;kd=0;$('gok').textContent='Enviando…';tg=setTimeout(()=>{di({a:'dice',x:$('gx').value,ron});kd=K},350)});
 }
 }
-</script><script src="escena.js?v=5" defer></script></body></html>
+</script><script src="escena.js?v=6" defer></script></body></html>
