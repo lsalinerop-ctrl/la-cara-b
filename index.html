@@ -3205,8 +3205,8 @@ const paso=(ms,dt,d=16)=>{lee(ms,dt);if(E.nuevo){meta+=E.vivo>.5?.11:.03;if((E.v
 const api={E,oye,musica(a,url){audio=a;if(url)oye(url);else{cual='';R=null}},quieto,a3d:null,listo:null,get suave(){return suave},remoto(r,des){RM=r&&{dur:r.dur,on:r.on,t:r.t,h:r.h,des,g:r.g?.map(x=>x/100),z:r.z&&[...r.z].map(x=>x/9)}},analiza,navidad(v){nv=v;this.tema(ronda)},tema(n){ronda=n%8+(nv?8:0)},paso,get R(){return R},
  inicia(a,s){audio=a;suave=!!s;cv=document.createElement('canvas');cv.id='fondo';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);x=cv.getContext('2d',{alpha:false});if(!x){cv.remove();return}document.body.classList.add('baila');mide();if(quieto){pinta();addEventListener('resize',()=>{mide();pinta()});this.tema=n=>{ronda=n%8+(nv?8:0);(nv?pintaN:pinta)()}}else requestAnimationFrame(m=>{ant=m;cuadro(m)})}};return api})();
 window.Fondo=Fondo;
-// n = navideña; N = navideña que solo sale en su mazo
-const MAZOS={mix:['Mezcla de todo',s=>!s.N],es:['Solo en español',s=>s.e&&!s.N],ant:['Clásicos hasta 1999',s=>s.y<2000&&!s.N],now:['Desde el 2000',s=>s.y>=2000&&!s.N],nav:['Navideñas',s=>s.n]};
+// n = navideña: solo sale en su mazo
+const MAZOS={mix:['Mezcla de todo',s=>!s.n],es:['Solo en español',s=>s.e&&!s.n],ant:['Clásicos hasta 1999',s=>s.y<2000&&!s.n],now:['Desde el 2000',s=>s.y>=2000&&!s.n],nav:['Navideñas',s=>s.n]};
 const COL={194:'#3b4a6b',195:'#6b4226',196:'#9a4a00',197:'#a13d2d',198:'#8a2be2',199:'#0b6e78',200:'#1f5fbf',201:'#d81e5b',202:'#1c1530'};
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
@@ -3251,7 +3251,7 @@ const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres
 <li>Escribid el título y el artista y pulsad Enviar: si están bien, ganáis 1 ficha. Por turnos, primero cuenta el equipo que juega; si falla o no escribe, la ficha es para el primero de los demás que envió la buena.</li>
 <li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details><p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=17;
+const EDICION=18;
 const sala0=/^#sala-([a-z0-9]{6,20})$/.exec(location.hash)?.[1];
 sala0?movil(sala0):pantalla();
 addEventListener('hashchange',()=>location.reload());
