@@ -101,6 +101,7 @@ body.nav{--bg:#ffc93c;--ink:#123a28;--hot:#c4202f;--ora:#e3a52a;--sea:#14703f;--
 .nav #red:not(:empty),.nav #arr>p,.nav #est:not(:empty){background:#fffdf7e8;border-radius:14px;padding:9px 14px}
 .nav.mov .pan{background:#fffdf7e6}.nav.mov #aba{background:#fffdf7d9}
 .nav .cab{padding-right:138px}.nav .cab::after{right:-128px}
+.firma{text-align:center;font-size:14px;font-weight:500;line-height:1.4;margin:0 0 12px;padding:9px 14px;border-radius:14px;background:#fffdf7e8}
 </style></head><body><main id="app"><h1>Esto me suena</h1><p>Cargando… Si no avanza, abre el juego en Chrome o Safari.</p></main>
 <script>//---------------------------------------------------------------------
 //
@@ -3248,9 +3249,9 @@ const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres
 <li><strong>Todos a la vez:</strong> cada equipo coloca la misma canción en su propia línea. Quien acierta se la queda.</li>
 <li><strong>Por turnos:</strong> coloca un equipo. Los demás pueden robarle la carta apostando 1 ficha a otro hueco de su línea.</li>
 <li>Escribid el título y el artista y pulsad Enviar: si están bien, ganáis 1 ficha. Por turnos, primero cuenta el equipo que juega; si falla o no escribe, la ficha es para el primero de los demás que envió la buena.</li>
-<li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details>`;
+<li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details><p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=16;
+const EDICION=17;
 const sala0=/^#sala-([a-z0-9]{6,20})$/.exec(location.hash)?.[1];
 sala0?movil(sala0):pantalla();
 addEventListener('hashchange',()=>location.reload());
