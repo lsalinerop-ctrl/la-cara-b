@@ -2975,7 +2975,86 @@ Watermelon Sugar|Harry Styles|2019
 Mood|24kGoldn ft. iann dior|2020
 NIGHTS LIKE THIS PT 2|The Kid LAROI|2024
 SAME THING|The Kid LAROI|2021
-Fucc It Up|Roddy Ricch|2017`.split('\n').map(l=>{const[t,a,y,e]=l.split('|');return{t,a,y:+y,e:!!e}});
+Fucc It Up|Roddy Ricch|2017
+White Christmas|Bing Crosby|1942
+La vie en rose|Édith Piaf|1947
+Chattanooga Choo Choo|Glenn Miller|1941
+Boogie Woogie Bugle Boy|The Andrews Sisters|1941
+Let It Snow! Let It Snow! Let It Snow!|Vaughn Monroe|1945
+Nature Boy|Nat King Cole|1948
+Angelitos negros|Antonio Machín|1947|e
+Tatuaje|Concha Piquer|1941|e
+Rudolph the Red-Nosed Reindeer|Gene Autry|1949
+Choo Choo Ch'Boogie|Louis Jordan|1946
+Rock Around the Clock|Bill Haley & His Comets|1954
+Hound Dog|Elvis Presley|1956
+Jailhouse Rock|Elvis Presley|1957
+Blue Suede Shoes|Carl Perkins|1956
+Johnny B. Goode|Chuck Berry|1958
+Tutti Frutti|Little Richard|1955
+Great Balls of Fire|Jerry Lee Lewis|1957
+La bamba|Ritchie Valens|1958|e
+I Walk the Line|Johnny Cash|1956
+Only You (And You Alone)|The Platters|1955
+What'd I Say|Ray Charles|1959
+Diana|Paul Anka|1957
+Volare|Domenico Modugno|1958
+Quizás, quizás, quizás|Nat King Cole|1958|e
+Qué será, será|Doris Day|1956
+Tu vuò fa' l'americano|Renato Carosone|1956
+All I Have to Do Is Dream|The Everly Brothers|1958
+Put Your Head on My Shoulder|Paul Anka|1959
+Mack the Knife|Bobby Darin|1959
+Jingle Bell Rock|Bobby Helms|1957
+Rockin' Around the Christmas Tree|Brenda Lee|1958
+Mambo Italiano|Rosemary Clooney|1954
+Stand by Me|Ben E. King|1961
+Twist and Shout|The Beatles|1963
+I Want to Hold Your Hand|The Beatles|1963
+Help!|The Beatles|1965
+Yesterday|The Beatles|1965
+Hey Jude|The Beatles|1968
+(I Can't Get No) Satisfaction|The Rolling Stones|1965
+Paint It, Black|The Rolling Stones|1966
+My Girl|The Temptations|1964
+Oh, Pretty Woman|Roy Orbison|1964
+I Got You (I Feel Good)|James Brown|1965
+Respect|Aretha Franklin|1967
+California Dreamin'|The Mamas & The Papas|1965
+Good Vibrations|The Beach Boys|1966
+Surfin' U.S.A.|The Beach Boys|1963
+Mrs. Robinson|Simon & Garfunkel|1968
+Light My Fire|The Doors|1967
+What a Wonderful World|Louis Armstrong|1967
+Fortunate Son|Creedence Clearwater Revival|1969
+Purple Haze|Jimi Hendrix|1967
+I Want You Back|The Jackson 5|1969
+My Way|Frank Sinatra|1969
+Suspicious Minds|Elvis Presley|1969
+Like a Rolling Stone|Bob Dylan|1965
+Ring of Fire|Johnny Cash|1963
+Can't Help Falling in Love|Elvis Presley|1961
+The Twist|Chubby Checker|1960
+Hit the Road Jack|Ray Charles|1961
+Be My Baby|The Ronettes|1963
+Space Oddity|David Bowie|1969
+The House of the Rising Sun|The Animals|1964
+Happy Together|The Turtles|1967
+Son of a Preacher Man|Dusty Springfield|1968
+Born to Be Wild|Steppenwolf|1968
+Brown Eyed Girl|Van Morrison|1967
+Non, je ne regrette rien|Édith Piaf|1960
+Black Is Black|Los Bravos|1966
+Mi gran noche|Raphael|1967|e
+Yo soy aquel|Raphael|1966|e
+La, la, la|Massiel|1968|e
+La chica ye-yé|Concha Velasco|1965|e
+Flamenco|Los Brincos|1964|e
+Quince años tiene mi amor|Dúo Dinámico|1960|e
+Himno a la alegría|Miguel Ríos|1969|e
+María Isabel|Los Payos|1969|e
+La yenka|Johnny & Charley|1964|e
+Get On Your Knees|Los Canarios|1968`.split('\n').map(l=>{const[t,a,y,e]=l.split('|');return{t,a,y:+y,e:!!e}});
 // Fondo animado: analiza el fragmento (sin tocar cómo suena) y baila con sus golpes
 const Fondo=(()=>{
 const FPS=100,quieto=matchMedia('(prefers-reduced-motion:reduce)').matches,TAU=Math.PI*2;
@@ -3031,12 +3110,14 @@ const api={E,oye,musica(a,url){audio=a;if(url)oye(url);else{cual='';R=null}},qui
  inicia(a,s){audio=a;suave=!!s;cv=document.createElement('canvas');cv.id='fondo';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);x=cv.getContext('2d',{alpha:false});if(!x){cv.remove();return}document.body.classList.add('baila');mide();if(quieto){pinta();addEventListener('resize',()=>{mide();pinta()});this.tema=n=>{ronda=n;pinta()}}else requestAnimationFrame(m=>{ant=m;cuadro(m)})}};return api})();
 window.Fondo=Fondo;
 const MAZOS={mix:['Mezcla de todo',()=>true],es:['Solo en español',s=>s.e],ant:['Clásicos hasta 1999',s=>s.y<2000],now:['Desde el 2000',s=>s.y>=2000]};
-const COL={197:'#a13d2d',198:'#8a2be2',199:'#0b6e78',200:'#1f5fbf',201:'#d81e5b',202:'#1c1530'};
+const COL={194:'#3b4a6b',195:'#6b4226',196:'#9a4a00',197:'#a13d2d',198:'#8a2be2',199:'#0b6e78',200:'#1f5fbf',201:'#d81e5b',202:'#1c1530'};
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// Baraja por épocas (hasta los 60, 70, 80…): cada vuelta saca una canción de cada una, en orden al azar. Se roba por el final
+const baraja=a=>{const g={};mix(a).forEach(i=>(g[Math.max(196,SONGS[i].y/10|0)]??=[]).push(i));const r=[];let k;while((k=Object.keys(g).filter(e=>g[e].length)).length)mix(k).forEach(e=>r.push(g[e].pop()));return r.reverse()};
 const leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const fits=(line,g,y)=>(g===0||SONGS[line[g-1]].y<=y)&&(g===line.length||SONGS[line[g]].y>=y);
 const EQ=['#dc1f5c','#0a7a80','#7a2fd0','#c24a00','#1f5fbf','#2f7a35','#a3168a','#7a5200'];
@@ -3085,7 +3166,7 @@ const R=red(S.sala,{t:'c',f:recibe},()=>{manda();estado()});
 const manda=()=>parada||R.di('h',{n:++N,s:pub()});setInterval(()=>{manda();estado()},3000);
 const estado=()=>{const e=$('red');if(e)e.textContent=R.ok()?'':'Sin conexión con los móviles. Reintentando…'};
 const mark=()=>{H.push(JSON.stringify(S));if(H.length>40)H.shift()};
-const draw1=()=>{if(!S.deck.length){const u=new Set(S.teams.flatMap(e=>e.line).concat(S.cur??[]));S.deck=mix(SONGS.map((s,i)=>i).filter(i=>MAZOS[S.mazo][1](SONGS[i])&&!u.has(i)))}
+const draw1=()=>{if(!S.deck.length){const u=new Set(S.teams.flatMap(e=>e.line).concat(S.cur??[]));S.deck=baraja(SONGS.map((s,i)=>i).filter(i=>MAZOS[S.mazo][1](SONGS[i])&&!u.has(i)))}
  const i=S.deck.pop();S.seen=S.seen.filter(x=>x!==i);S.seen.push(i);return i};
 const add=(t,i)=>{t.line.push(i);t.line.sort((a,b)=>SONGS[a].y-SONGS[b].y)};
 const ronda=()=>{S.cur=draw1();S.pick={};S.guess={};S.env=[];S.orden=[];S.res={};S.ron++;S.fase='juego'};
@@ -3119,7 +3200,7 @@ const MAL=/karaoke|tribute|cover|instrumental|made famous|originally/i,VER=/live
 const junto=s=>s.replace(/ /g,''),sinThe=s=>nor(s).replace(/^the /,''),artOk=(n,a)=>{n=sinThe(n);a=sinThe(a);return(' '+n+' ').includes(' '+a+' ')||junto(n)===junto(a)};
 const elige=(res,s)=>{const t=base(s.t),T=junto(t),ar=s.a.split(/ ft\. | y |, | & /).concat(s.a);
  return res.filter(x=>x.previewUrl&&!MAL.test(x.trackName+' '+x.artistName+' '+x.collectionName)&&ar.some(a=>artOk(x.artistName,a)))
- .map(x=>{const n=base(x.trackName);return{x,p:(junto(n)===T?4:n.startsWith(t)||t.startsWith(n)?2:n.includes(t)?1:-9)-(VER.test(x.trackName.replace(/original version/i,''))&&!VER.test(s.t)?3:0)-(/\blive\b|en vivo|en directo|festival|remixes|unplugged/i.test(x.collectionName)?1:0)+(artOk(x.artistName,ar[0])?.5:0)}})
+ .map(x=>{const n=base(x.trackName);return{x,p:(junto(n)===T?4:n.startsWith(t)||t.startsWith(n)?2:n.includes(t)?1:-9)-(VER.test(x.trackName.replace(/original version/i,''))&&!VER.test(s.t)?3:0)-(/\blive\b|en vivo|en directo|festival|remixes|unplugged|en concierto/i.test(x.collectionName)||/re-?record/i.test(x.trackName)?1:0)+(artOk(x.artistName,ar[0])?.5:0)}})
  .filter(o=>o.p>-4).sort((a,b)=>b.p-a.p||(b.x.rank||0)-(a.x.rank||0))[0]};
 const pinta=()=>{const on=!au.paused&&!au.ended,b=$('play');if(b){b.classList.toggle('spin',on);if(on&&!b.style.animationDelay)b.style.animationDelay=-(performance.now()/1000%3.2)+'s';b.closest('.plato').classList.toggle('on',on);b.disabled=snd.st==='busca';b.firstChild.textContent=on?'❚❚':'▶';
  b.setAttribute('aria-label',on?'Parar':'Escuchar la canción');
@@ -3141,7 +3222,7 @@ const qr=()=>{if(!enlace)return`<p class="msg">Para que salga el QR, abre el jue
 const pie=()=>`<div class="row"><button data-a="deshacer" ${H.length?'':'disabled'}>Deshacer</button><button data-a="salir">${ask?'Toca otra vez para terminar':'Terminar partida'}</button></div><details><summary>Conectar otro móvil</summary>${qr()}</details>${reglas}`;
 const fila=(i,c,d)=>`<div class="eqp ${c}" style="--c:${EQ[i%8]}">${vin(i)}<strong>${esc(S.teams[i].n)}</strong><span>${d}</span></div>`;
 const V={
-sala(){const n=SONGS.filter(MAZOS[S.mazo][1]).length;return cab('Esto me suena','Éxitos de 1970 a 2026. ¿De qué año es la canción que suena?')+`<div class="dos"><div class="col"><section class="pan qrc">${qr()}<p class="msg">Un móvil por equipo: escanead y poned vuestro nombre</p></section>
+sala(){const n=SONGS.filter(MAZOS[S.mazo][1]).length;return cab('Esto me suena','Éxitos de 1941 a 2026. ¿De qué año es la canción que suena?')+`<div class="dos"><div class="col"><section class="pan qrc">${qr()}<p class="msg">Un móvil por equipo: escanead y poned vuestro nombre</p></section>
 <button class="main" data-a="empezar" ${S.teams.length?'':'disabled'}>${S.teams.length?'Empezar':'Esperando al primer equipo'}</button><div class="plato on adorno">${tres('toca','data-d="auto"')}<div class="disc spin"><b>♪</b></div></div></div>
 <div class="col"><section class="pan"><h2>Equipos</h2>${S.teams.length?S.teams.map((t,i)=>`<div class="team">${fila(i,'',mano().includes(i)?'Conectado':'Falta su móvil')}<button data-a="quitar" data-v="${i}" aria-label="Quitar ${esc(t.n)}">×</button></div>`).join(''):'<p>Todavía no ha entrado nadie.</p>'}
 <details ${S.names?'open':''}><summary>Sortear parejas o tríos</summary><label for="names">Nombres separados por comas</label><textarea id="names" rows="2">${esc(S.names)}</textarea>
@@ -3169,7 +3250,7 @@ quitar(v){v=+v;S.teams.splice(v,1);for(const d in S.dev)if(S.dev[d]===v)delete S
 sorteo(){const n=mix(S.names.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean)),k=Math.min(8,Math.floor(n.length/S.size));if(k<1)return'Hacen falta al menos '+S.size+' nombres.';
  const g=Array.from({length:k},()=>[]);n.forEach((x,i)=>g[i%k].push(x));S.dev={};S.teams=g.map(x=>({n:x.length>1?x.slice(0,-1).join(', ')+' y '+x.at(-1):x[0],f:2,line:[]}));
  return n.length%S.size?'No salen grupos exactos: algún equipo tiene más gente.':'Hecho. Cada equipo, a elegir el suyo en el móvil.'},
-empezar(){const ok=SONGS.map((s,i)=>i).filter(i=>MAZOS[S.mazo][1](SONGS[i])),old=S.seen.filter(i=>ok.includes(i));S.deck=[...old.reverse(),...mix(ok.filter(i=>!old.includes(i)))];
+empezar(){const ok=SONGS.map((s,i)=>i).filter(i=>MAZOS[S.mazo][1](SONGS[i])),old=S.seen.filter(i=>ok.includes(i));S.deck=[...old.reverse(),...baraja(ok.filter(i=>!old.includes(i)))];
  S.teams.forEach(e=>{e.f=2;e.line=[];add(e,draw1())});S.turn=0;H=[];despierto();ronda();return 1},
 nosuena(){mark();ronda();return 1},
 girar(){mark();const y=SONGS[S.cur].y;S.res={};const L=S.teams[S.turn].line.slice(),c=(t,ok)=>{S.res[t]={ok};if(ok)add(S.teams[t],S.cur)};
