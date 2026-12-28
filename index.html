@@ -3024,7 +3024,7 @@ const cuadro=ms=>{requestAnimationFrame(cuadro);if(suave&&ms-ant<30)return;const
 const paso=(ms,dt,d=16)=>{lee(ms,dt);if(E.nuevo){meta+=E.vivo>.5?.11:.03;if((E.vivo>.5||suave)&&ondas.length<5)ondas.push({v:0,c:1+E.num%4})}
  giro+=(meta-giro)*Math.min(1,dt*9)+dt*.02;fase+=dt*(.5+E.vivo*(.7+1.6*E.me));ondas=ondas.filter(o=>(o.v+=dt*.62)<1);if(api.a3d)api.a3d(ms,dt,d,{E,giro,ondas,fase,ronda,T});else{mide();pinta()}
  const k=document.querySelector('.cab');k?.style.setProperty('--g',(1+E.golpe*.16*E.vivo).toFixed(3))};
-const api={E,oye,quieto,a3d:null,listo:null,get suave(){return suave},remoto(r,des){RM=r&&{on:r.on,t:r.t,h:r.h,des,g:r.g?.map(x=>x/100),z:r.z&&[...r.z].map(x=>x/9)}},analiza,tema(n){ronda=n},paso,get R(){return R},
+const api={E,oye,musica(a,url){audio=a;if(url)oye(url);else{cual='';R=null}},quieto,a3d:null,listo:null,get suave(){return suave},remoto(r,des){RM=r&&{on:r.on,t:r.t,h:r.h,des,g:r.g?.map(x=>x/100),z:r.z&&[...r.z].map(x=>x/9)}},analiza,tema(n){ronda=n},paso,get R(){return R},
  inicia(a,s){audio=a;suave=!!s;cv=document.createElement('canvas');cv.id='fondo';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);x=cv.getContext('2d',{alpha:false});if(!x){cv.remove();return}document.body.classList.add('baila');mide();if(quieto){pinta();addEventListener('resize',()=>{mide();pinta()});this.tema=n=>{ronda=n;pinta()}}else requestAnimationFrame(m=>{ant=m;cuadro(m)})}};return api})();
 window.Fondo=Fondo;
 const MAZOS={mix:['Mezcla de todo',()=>true],es:['Solo en español',s=>s.e],ant:['Clásicos hasta 1999',s=>s.y<2000],now:['Desde el 2000',s=>s.y>=2000]};
@@ -3179,7 +3179,7 @@ girar(){mark();const y=SONGS[S.cur].y;S.res={};const L=S.teams[S.turn].line.slic
   g.forEach(t=>{S.res[t]={...S.res[t],fi:true};S.teams[t].f++})}
  S.fase='vuelta';return 1},
 extra(v){const r=S.res[v]??={};if(r.fi&&S.teams[v].f<1)return;r.fi=!r.fi;S.teams[v].f+=r.fi?1:-1},
-sigue(){mark();if(S.teams.some(x=>x.line.length>=S.goal))S.fase='fin';else{S.turn=(S.turn+1)%S.teams.length;ronda()}return 1},
+sigue(){mark();if(S.teams.some(x=>x.line.length>=S.goal)){S.fase='fin';au.pause()}else{S.turn=(S.turn+1)%S.teams.length;ronda()}return 1},
 desempate(){S.turn=(S.turn+1)%S.teams.length;ronda();return 1},
 deshacer(){const{dev,ack,ron}=S;S={...JSON.parse(H.pop()),dev,ack};if(S.fase==='juego'&&S.ron!==ron)S.ron=ron+1;return 1},
 otra(){S.fase='sala';S.teams.forEach(e=>{e.line=[];e.f=2});H=[];return 1},
@@ -3194,6 +3194,18 @@ function movil(sala){
 const yo=leer('carab-yo')||rid(16);guardar('carab-yo',yo);let P=null,N=0,fa='',kd=0,enviado='',visto=0,cola=[],K=Date.now(),mio=null,ult='',gr=-1;
 app.innerHTML='<div id="arr">'+cab('Esto me suena','Conectando con la partida…')+'</div><div id="dice" class="pan" hidden><h2>¿Qué canción es?</h2><label for="gx" id="gl">Escribid título y artista para ganar 1 ficha</label><input id="gx" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><div class="row"><button class="dark" id="genv">Enviar</button></div><p id="gok" role="status"></p></div><div id="aba" class="lin"></div><p id="red" class="msg" role="status"></p>';
 document.body.classList.add('mov');Fondo.inicia(null,true);
+// Canción de la victoria: suena sola en los móviles del equipo que gana. Se descarga durante la partida
+// (el enlace de Deezer caduca a los 15 minutos) y el primer toque en la pantalla da permiso para que suene luego
+const vic=new Audio();let vb=null,vp=null,vt0=0,vOn=false;
+const pide=u=>new Promise((ok,no)=>{const f='vc'+Math.random().toString(36).slice(2),s=document.createElement('script'),t=setTimeout(no,9000);window[f]=d=>{clearTimeout(t);s.remove();ok(d)};s.onerror=no;s.src=u+'&callback='+f;document.head.append(s)});
+const baja=()=>vb?Promise.resolve():vp??=(async()=>{vt0=Date.now();try{let u='';try{u=(await pide('https://api.deezer.com/track/373784891?output=jsonp')).preview}catch{}
+ if(!u)u=(await pide('https://itunes.apple.com/search?media=music&entity=song&limit=25&country=ES&term='+encodeURIComponent('Feel It AronChupa Edit La Vida Nuestra'))).results.find(x=>/feel it/i.test(x.trackName)&&/aronchupa/i.test(x.trackName+x.artistName))?.previewUrl;
+ const x=await fetch(u);if(!x.ok)throw 0;vb=URL.createObjectURL(new Blob([await x.arrayBuffer()],{type:x.headers.get('content-type')||'audio/mpeg'}))}catch{}vp=null})();
+const vtxt=()=>{const b=$('vicb');if(b)b.textContent=vOn&&!vic.paused?'Parar la canción':'Poner la canción'};
+const suenaV=()=>{if(!vb)return baja().then(()=>{if(vb&&vOn)suenaV()});vic.loop=true;if(vic.src!==vb)vic.src=vb;Fondo.musica(vic,vb);vic.play().catch(vtxt)};
+const celebra=async si=>{if(si===vOn)return;vOn=si;if(!si){vic.pause();vic.loop=false;if(vb&&vic.src===vb)vic.currentTime=0;Fondo.musica(null);return}for(let i=0;i<6&&vOn&&!vb;i++){await baja();if(!vb)await new Promise(k=>setTimeout(k,3000))}if(vOn&&vb&&vic.paused)suenaV()};
+for(const e of['play','pause'])vic.addEventListener(e,vtxt);
+const permiso=()=>{if(vOn||vic.src)return document.removeEventListener('click',permiso,true);vic.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';vic.play().catch(()=>{if(!vOn)vic.removeAttribute('src')})};document.addEventListener('click',permiso,true);
 // Relojes: se pregunta la hora al ordenador y vale la respuesta más rápida, para latir a la vez
 let des=0,ida=1e9,rit=null;const eco=()=>{ida+=4;R.di('c',{id:yo,a:'eco',c:Date.now()})};
 const R=red(sala,{t:'h',f(d){if(d.eco){const n=Date.now();if(d.eco===yo&&n-d.c<ida){ida=n-d.c;des=d.h-(d.c+n)/2;Fondo.remoto(rit,des)}return}if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;Fondo.remoto(rit=P.rit,des);const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;pinta()}},()=>{R.di('c',{id:yo,a:'hola'});eco()});setInterval(()=>document.hidden||eco(),4000);
@@ -3217,9 +3229,10 @@ const pinta=()=>{const t=P.dev?.[yo],e=P.teams[t];
   else if(!Number.isInteger(P.pick[P.turn]))z=`<p class="msg">${P.pick[P.turn]==='buy'?esc(col.n)+' compra la carta.':'Juega '+esc(col.n)+'. Cuando coloque, podréis robar.'}</p><h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`;
   else{const o={};for(const k in P.pick)if(+k!==t)o[P.pick[k]]=P.teams[k].n;z=`<h2>¿Robáis a ${esc(col.n)}?</h2><p>${e.f?'Si creéis que falla, tocad el hueco bueno. Cuesta 1 ficha.':'No os quedan fichas para robar.'}</p>${b0(col.line,sel,o,!e.f)}${sel!=null?'<div class="row"><button data-a="noroba">Mejor no robamos</button></div>':''}`}}
  if(P.fase==='vuelta'&&P.cur!=null){const s=SONGS[P.cur],r=P.res[t];a=(r?.ok?conf():'')+cab(r?.ok?'¡Carta para vosotros!':r&&'ok' in r?'Esta vez no':'Ronda terminada')+`<div class="reveal" ${rc(P.ron)}>${tres('carta',`data-y="${s.y}" data-k="${P.ron}" data-d="${P.ron}" ${r?.ok?'data-ok="1"':''}`)}<div class="big">${s.y}</div><strong>${esc(s.t)}</strong><span>${esc(s.a)}</span></div>${r?.fi?'<p class="msg">Título y artista bien: +1 ficha para vosotros.</p>':P.modo==='turnos'&&Object.keys(P.res).some(k=>P.res[k].fi)?`<p>La ficha por título y artista es para ${esc(P.teams[Object.keys(P.res).find(k=>P.res[k].fi)].n)}.</p>`:''}`;z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div><p></p>${marcador(P,t)}`}
- if(P.fase==='fin'){const w=ganan(P);a=(w.includes(e.n)?conf():'')+cab(w.includes(e.n)?(w.length>1?'¡Empate!':'¡Habéis ganado!'):'Gana '+esc(w.join(' y ')))+(w.includes(e.n)?`<div class="podio">${tres('copa',`data-d="${P.ron}"`)}${copa}</div>`:'')+marcador(P,t);z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`}}
+ if(P.fase==='fin'){const w=ganan(P);a=(w.includes(e.n)?conf():'')+cab(w.includes(e.n)?(w.length>1?'¡Empate!':'¡Habéis ganado!'):'Gana '+esc(w.join(' y ')))+(w.includes(e.n)?`<div class="podio">${tres('copa',`data-d="${P.ron}"`)}${copa}</div><div class="row"><button class="dark" id="vicb" data-a="vic">Poner la canción</button></div>`:'')+marcador(P,t);z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`}}
  if(gr!==P.ron){gr=P.ron;kd=0;enviado='';$('gx').value=''}
- $('dice').hidden=!dice;if(dice)estadoDice(t);const h=a+'\u0000'+z;if(h!==ult){const foco=document.activeElement?.id==='nom';ult=h;const f=P.fase+P.ron;app.className=f!==fa?'entra':'';if(f!==fa)scrollTo(0,0);fa=f;$('arr').innerHTML=a;$('aba').innerHTML=z;window.E3D?.monta();if(foco&&$('nom')){$('nom').focus();$('nom').setSelectionRange(99,99)}}};
+ $('dice').hidden=!dice;if(dice)estadoDice(t);const h=a+'\u0000'+z;if(h!==ult){const foco=document.activeElement?.id==='nom';ult=h;const f=P.fase+P.ron;app.className=f!==fa?'entra':'';if(f!==fa)scrollTo(0,0);fa=f;$('arr').innerHTML=a;$('aba').innerHTML=z;window.E3D?.monta();if(foco&&$('nom')){$('nom').focus();$('nom').setSelectionRange(99,99)}}
+ if(e&&P.fase!=='sala'&&!vb&&Date.now()-vt0>15e3)baja();celebra(!!e&&P.fase==='fin'&&ganan(P).includes(e.n));vtxt()};
 // Lo que ve el equipo debajo de la caja de la canción
 const estadoDice=t=>{const T=P.modo==='turnos',act=!T||t===P.turn,otro=P.teams[P.turn]?.n,x=$('gx').value.trim(),llego=kd&&(P.ack?.[yo]||0)>=kd,o=(P.env||[]).filter(k=>!T||k!==P.turn).indexOf(t)+1;
  $('gl').textContent=act?'Escribid título y artista para ganar 1 ficha':`Si ${otro} falla o no la escribe, la ficha es para el primero que envíe la buena`;
@@ -3229,7 +3242,7 @@ const envia=()=>{const x=$('gx').value.trim();if(!x||x===enviado||!P||P.fase!=='
 const pon=g=>{mio={g};di({a:'pon',g,ron:P.ron});pinta()};
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||!P)return;const a=b.dataset.a,v=+b.dataset.v;despierto();
  if(a==='entra')di({a,t:v});if(a==='crea'){const n=$('nom').value.trim();n?di({a:'entra',n}):$('nom').focus()}
- if(a==='fuera'){P.dev={};pinta()}
+ if(a==='vic')vic.paused?suenaV():vic.pause();if(a==='fuera'){P.dev={};pinta()}
  if(a==='pon')pon(v);if(a==='buy')pon('buy');if(a==='noroba')pon(null);if(a==='musica'||a==='cambia')di({a,ron:P.ron})});
 $('gx').addEventListener('input',()=>P&&estadoDice(P.dev?.[yo]));$('gx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();envia()}});$('genv').addEventListener('click',envia);
 }
