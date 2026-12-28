@@ -78,7 +78,7 @@ form.f{display:grid;gap:12px}[hidden]{display:none!important}
 <main><section id="stage" aria-label="Escenario"><div id="val"></div><div id="floor"></div>
 <svg id="art" viewBox="0 0 240 250" role="img" aria-label="Objeto a concurso"></svg><div id="tag">¿? €</div><button id="snd"></button></section>
 <section id="panel"></section></main>
-<script>window.Escena={pon(i){this.p=i},festeja(){}}</script>
+<script>window.Escena={pon(i){this.p=i},festeja(){},gente(l,m){this.g=[l,m]}}</script>
 <script>//---------------------------------------------------------------------
 //
 // QR Code Generator for JavaScript
@@ -2523,6 +2523,8 @@ const lejos=(y,p)=>y.d===0?'Precio exacto':(y.bad?'Se pasa por ':'A ')+eur(y.d)+
 const fichas=x=>x?.f?`<dl class="ficha"><div><dt>Sirve para</dt><dd>${esc(x.f[0])}.</dd></div><div><dt>Lo malo</dt><dd>${esc(x.f[1])}.</dd></div></dl>`:'';
 const BOX=R(56,80,128,110,8,'#d99a4e')+P('M150 80h26q8 0 8 8v94q0 8-8 8h-26z','#b87a32')+P('M48 66h144v24H48z','#f0b768')+R(108,66,24,124,0,'#ffd21f')+`<text x="120" y="156" text-anchor="middle" font-size="62" fill="${K}" font-family="Lilita One,sans-serif">?</text>`;
 const PED=E(120,238,78,10,'#3b0410')+P('M58 192h124l-8 46H66z','#f3c9b0')+P('M146 192h36l-8 46h-26z','#d79f86')+E(120,192,66,11,'#fff2e4');
+// qué enseña cada concursante en su pantalla
+const sitio=(n,v,x,p,{autor,ha,ver}={})=>x?{n,est:x.win?'gana':x.pt?'bien':'pierde',txt:eur(x.v),sub:'+'+x.pt}:autor?{n,est:'autor',txt:'Inventor'}:v!=null&&ver?{n,est:'muestra',txt:eur(v)}:ha?{n,est:'listo',txt:'Listo'}:p?{n,est:'pierde',txt:'—'}:{n,est:'piensa',txt:'…'};
 const rid=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
 const leer=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt'];
@@ -2545,6 +2547,11 @@ const clasif=teams=>teams.map((t,i)=>({...t,i})).sort((a,b)=>b.p-a.p);
 const podio=teams=>{const s=clasif(teams),t=s[0]?.p||0,w=s.filter(x=>x.p===t);return `<h1>${!t?'No ha ganado nadie':w.length>1?'Empate entre '+esc(lista(w.map(x=>x.n))):esc(w[0].n)+' gana'}</h1><p>${!t?'No tenéis ni idea de lo que cuestan las cosas que no existen.':'Título oficial de tasador de cosas que no existen. No sirve para nada.'}</p><ul class="res">${s.map(x=>`<li class="${t&&x.p===t?'w':''}"><span class="n">${esc(x.n)}</span><b>${x.p}</b><span class="pt">puntos</span></li>`).join('')}</ul>`};
 const reglas=over=>`<b>Cuanto más cerca, más puntos</b>${escala()}<span style="display:block;font-size:15px;margin-top:8px">El porcentaje es lo que falláis respecto al precio. ${over?'Pasarse también vale.':'Si os pasáis del precio, no puntuáis.'}</span>`;
 
+// concursantes sentados: el mismo estado público sirve para la pantalla y los móviles
+const plato=(s,movil)=>{const f=s.fase,ts=s.teams;if(!ts.length)return Escena.gente([],0);if(f==='fin'){const t=Math.max(...ts.map(x=>x.p));return Escena.gente(ts.map(x=>({n:x.n,est:t&&x.p===t?'gana':'pierde',txt:x.p+(x.p===1?' punto':' puntos')})),1)}
+ if(f==='sala')return Escena.gente(movil?[]:ts.map(x=>({n:x.n,est:'listo',txt:'Dentro'})),.42);
+ Escena.gente(ts.map((x,i)=>sitio(x.n,s.pujas?.[i],s.res?.find(y=>y.i===i),f==='vuelta'||f==='redoble',{autor:s.obj?.by===i&&ts.length>1,ha:s.hay.includes(i),ver:1})),f==='pujas'?1:movil?0:.42)};
+const listaPujas=s=>`<ul class="res">${Object.entries(s.pujas||{}).map(([i,v])=>`<li><span class="n">${esc(s.teams[i]?.n)}</span><b>${eur(v)}</b><span></span></li>`).join('')}</ul>`;
 const sala0=/^#sala-([a-z0-9]{6,20})$/.exec(location.hash)?.[1];
 sala0?movil(sala0):pantalla();
 addEventListener('hashchange',()=>location.reload());
@@ -2562,8 +2569,8 @@ const autor=()=>S.q[S.r]?.m?.by??null,pujan=()=>S.teams.map((_,i)=>i).filter(i=>
 const listos=()=>pujan().every(i=>S.bids[i]!=null);
 function calcula(){const p=precio(),b=Object.entries(S.bids).map(([i,v])=>({i:+i,v,bad:!S.over&&v>p,d:Math.abs(p-v)})),m=Math.min(...b.filter(x=>!x.bad).map(x=>x.d));
  b.forEach(x=>{x.pt=x.bad?0:puntua(x.d,p);x.win=x.pt>0&&x.d===m;x.nail=!x.bad&&x.d<=p*.05});return b.sort((a,c)=>a.bad-c.bad||a.d-c.d)}
-const pub=()=>{const q=S.q[S.r],en=['juego','redoble','vuelta'].includes(S.fase),v=S.fase==='vuelta';
- return{fase:S.fase,teams:S.teams,dev:S.dev,ack:S.ack,ron:S.ron,r:S.r,tot:S.q.length,over:S.over,hint:S.hint,mias:S.mine.map(m=>({n:m.n,by:m.by})),obj:en&&q?(q.m?{n:q.m.n,d:q.m.d,by:q.m.by}:{i:q.i}):null,hay:Object.keys(S.bids).map(Number),...(v&&{precio:precio(),res:S.res,t:obj().t})}};
+const pub=()=>{const q=S.q[S.r],en=['juego','pujas','redoble','vuelta'].includes(S.fase),v=S.fase==='vuelta';
+ return{fase:S.fase,teams:S.teams,dev:S.dev,ack:S.ack,ron:S.ron,r:S.r,tot:S.q.length,over:S.over,hint:S.hint,mias:S.mine.map(m=>({n:m.n,by:m.by})),obj:en&&q?(q.m?{n:q.m.n,d:q.m.d,by:q.m.by}:{i:q.i}):null,hay:Object.keys(S.bids).map(Number),...(en&&S.fase!=='juego'&&{pujas:Object.fromEntries(Object.entries(S.bids).slice(0,S.fase==='pujas'?S.vis:99))}),...(v&&{precio:precio(),res:S.res,t:obj().t})}};
 const R=red(S.sala,'c',recibe,()=>{manda();estado()});
 const manda=()=>parada||R.di('h',{n:++N,s:pub()});setInterval(()=>{manda();estado()},3000);
 const estado=()=>{const e=$('red');if(e)e.textContent=R.ok()?'':'Sin conexión con los móviles. Reintentando…'};
@@ -2584,7 +2591,8 @@ function empieza(){if(!S.teams.length)return;const m=baraja(S.mine.slice()).slic
  S.q=baraja([...m,...usa.map(i=>({i}))]);S.mine=[];S.r=0;S.teams.forEach(t=>t.p=0);ronda()}
 function ronda(){S.fase='juego';S.ron++;S.bids={};S.hint=null;S.res=null;beep(520);beep(780,.1);pinta(1)}
 function sigue(){if(S.r<S.q.length-1){S.r++;ronda()}else{S.fase='fin';[523,659,784,1047,1319].forEach((q,i)=>beep(q,i*.14,.4));pinta(1)}}
-function revela(){if(S.fase!=='juego'||!Object.keys(S.bids).length)return;S.fase='redoble';pinta(1)}
+function revela(){if(S.fase!=='juego'||!Object.keys(S.bids).length)return;S.fase='pujas';S.vis=0;pinta(1)}
+function canta(){if(S.fase!=='pujas'||parada)return;if(S.vis<Object.keys(S.bids).length){S.vis++;beep(440+S.vis*70,0,.16);pinta()}else{S.fase='redoble';pinta(1)}}
 function redoble(){cancelAnimationFrame(raf);const fin=precio(),t0=performance.now(),dura=matchMedia('(prefers-reduced-motion:reduce)').matches?600:2600;let ult=0,hecho=0;
  const acaba=()=>{if(hecho||parada||S.fase!=='redoble')return;hecho=1;cancelAnimationFrame(raf);S.res=calcula();S.res.forEach(x=>S.teams[x.i].p+=x.pt);S.fase='vuelta';S.res.some(x=>x.win)&&Escena.festeja();(S.res.some(x=>x.win)?[523,659,784,1047]:[300,240,180]).forEach((q,i)=>beep(q,i*.13,.3,.12,S.res.some(x=>x.win)?'square':'sawtooth'));pinta(1)};
  const f=t=>{if(hecho||S.fase!=='redoble')return;const k=Math.min(1,Math.max(0,(t-t0)/dura));$('tag').textContent=eur(Math.round(fin*(1-(1-k)**3)));if(t-ult>90&&k<.95){ult=t;beep(200+k*500,0,.05,.05)}if(k<1)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);setTimeout(acaba,dura+100)}
@@ -2600,14 +2608,15 @@ juego:()=>{const x=obj(),a=autor(),n=Object.keys(S.bids).length;return `<div cla
 ${S.hint?`<p class="hint">Pista: cuesta entre ${eur(S.hint[0])} y ${eur(S.hint[1])}.</p>`:''}<p class="cta" role="status">${listos()?'Ya están todas las pujas. Última oportunidad para cambiarlas…':'Pujad desde vuestro móvil'}</p>
 <ul class="eqs">${S.teams.map((t,i)=>`<li class="${S.bids[i]!=null?'ok':''}">${esc(t.n)}<small>${i===a&&S.teams.length>1?'Lo ha inventado':S.bids[i]!=null?'Ha pujado':'Pensando…'}</small></li>`).join('')}</ul>
 ${n&&!listos()?'<button data-a="revela">Ver el precio sin esperar al resto</button>':''}<div class="row sp">${S.hint?'<span></span>':'<button data-a="pista">Dar una pista</button>'}${n?'':'<button data-a="cambia">Cambiar objeto</button>'}<button class="txt" data-a="acaba">Terminar partida</button></div>${entrar()}`},
+pujas:()=>`<b>Ronda ${S.r+1} de ${S.q.length}</b><h2>Las pujas</h2>${listaPujas(pub())}`,
 redoble:()=>`<b>Ronda ${S.r+1} de ${S.q.length}</b><h2>${esc(obj().n)}</h2><p class="cta">Y el precio es…</p>`,
 vuelta:()=>`<b>Ronda ${S.r+1} de ${S.q.length}</b><h2>${titular(S.res,S.teams)}</h2>${ticket(obj().n,obj().t,precio(),obj().d)}${tabla(S.res,S.teams,precio())}<div><h3>Marcador</h3><ul class="eqs" style="margin-top:8px">${clasif(S.teams).map(t=>`<li>${esc(t.n)}<span class="pts">${t.p}</span></li>`).join('')}</ul></div><button class="go" data-a="sigue">${S.r<S.q.length-1?'Siguiente objeto':'Ver quién gana'}</button>`,
 fin:()=>`${podio(S.teams)}<button class="go" data-a="empieza">Otra partida</button><button data-a="vestibulo">Cambiar equipos o reglas</button>`};
-function pinta(entra){if(parada)return;clearTimeout(reloj);guardar(KEY,S);manda();const f=S.fase,p=$('panel'),ab=!!p.querySelector('details[open]');
+function pinta(entra){if(parada)return;clearTimeout(reloj);guardar(KEY,S);manda();plato(pub());const f=S.fase,p=$('panel'),ab=!!p.querySelector('details[open]');
  const x=f==='sala'?DB[8]:f==='fin'?DB[22]:obj();escena(x.n,x.a,f==='vuelta'?eur(precio()):f==='redoble'?null:'¿? €');$('snd').textContent=mudo?'Sonido: no':'Sonido: sí';
  p.innerHTML=V[f]()+(entra&&(f==='fin'&&S.teams.some(t=>t.p)||f==='vuelta'&&S.res.some(r=>r.nail))?conf():'');if(ab&&!entra)p.querySelector('details')?.setAttribute('open','');
  if(entra){[...p.children].forEach((c,i)=>{if(c.className!=='conf'){c.classList.add('in');c.style.animationDelay=i*.05+'s'}});scrollTo(0,0)}estado();
- if(f==='juego'&&listos())reloj=setTimeout(revela,3500);if(f==='redoble')redoble()}
+ if(f==='juego'&&listos())reloj=setTimeout(revela,3500);if(f==='pujas')reloj=setTimeout(canta,S.vis===0?1100:S.vis<Object.keys(S.bids).length?900:1700);if(f==='redoble')redoble()}
 const A={empieza,sigue,revela,set(b){S[b.dataset.k]=+b.dataset.v;pinta()},
  fuera(b){const i=+b.dataset.i;S.teams.splice(i,1);for(const d in S.dev)if(S.dev[d]===i)delete S.dev[d];else if(S.dev[d]>i)S.dev[d]--;S.mine=S.mine.filter(m=>m.by!==i);S.mine.forEach(m=>{if(m.by>i)m.by--});pinta()},
  copia(b){navigator.clipboard.writeText(enlace).then(()=>b.textContent='Copiado',()=>b.textContent=enlace)},
@@ -2643,11 +2652,12 @@ function vista(){const t=yo(),f=s?.fase;
   const ya=s.hay.includes(t)||M.cola.some(c=>c.a==='puja'&&c.ron===s.ron);
   if(ya&&!edita)return['ya'+s.ron+s.hint+M.mia[s.ron]+s.hay.includes(t),()=>`${cab}${ron}${obj}${h}<div class="bid"><h3>${s.hay.includes(t)?'Puja guardada':'Enviando la puja…'}</h3>${M.mia[s.ron]!=null?`<p class="pts" style="font-size:44px">${eur(M.mia[s.ron])}</p>`:'<p>La ha enviado otro móvil de tu equipo.</p>'}<button data-a="edita">Cambiar la puja</button></div>`];
   return['puja'+s.ron+s.hint,()=>`${cab}${ron}${obj}${h}<form class="bid" id="bf"><label for="bid"><h3>¿Cuánto cuesta?</h3></label><div class="euro"><input id="bid" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="0"><b>€</b></div><p id="err" role="alert"></p><button class="go">Pujar</button></form>`]}
+ if(f==='pujas'){edita=false;return['pujas'+s.ron+Object.keys(s.pujas||{}).length,()=>cab+ron+'<h2>Las pujas</h2>'+listaPujas(s)]}
  if(f==='redoble')return['redoble'+s.ron,()=>cab+ron+'<h2>Y el precio es…</h2><p class="cta">Mirad la pantalla</p>'];
  if(f==='vuelta'&&s.res){const m=s.res.find(r=>r.i===t);return['vuelta'+s.ron+M.cola.length,()=>`${cab}<h2>${!m?titular(s.res,s.teams):m.pt?(m.d===0?'¡Exacto! ':m.nail?'¡Clavado! ':'')+'+'+m.pt+(m.pt===1?' punto':' puntos'):m.bad?'Os habéis pasado':'No ha podido ser'}</h2>${m?`<p>Dijisteis ${eur(m.v)} y cuesta ${eur(s.precio)}.</p>`:''}${ticket(x.n,s.t,s.precio,x.d)}${tabla(s.res,s.teams,s.precio)}<button class="go" data-a="sigue" ${M.cola.length?'disabled':''}>${s.r<s.tot-1?'Siguiente objeto':'Ver quién gana'}</button>`]}
  return['otro',()=>cab]}
 let ultima='';
-function pinta(){const[k,h]=vista();if(k===clave)return;const val=$('bid')?.value,nuevo=k.slice(0,4)==='puja'&&clave.slice(0,4)==='puja',ron=s&&s.ron===ultima;clave=k;
+function pinta(){if(s)plato(s,1);const[k,h]=vista();if(k===clave)return;const val=$('bid')?.value,nuevo=/^puja\d/.test(k)&&/^puja\d/.test(clave),ron=s&&s.ron===ultima;clave=k;
  const f=s?.fase,x=s&&s.obj?cosa():f==='fin'?DB[22]:DB[8];escena(x.n,x.a,f==='vuelta'?eur(s.precio):'¿? €');
  const abierto=$('own')?.open,bor=['on','od','op','eq'].map(i=>[i,$(i)?.value]);
  $('panel').innerHTML='<p id="red" role="status"></p>'+h();if(nuevo&&ron&&val)$('bid').value=val;
@@ -2663,4 +2673,4 @@ document.addEventListener('submit',e=>{e.preventDefault();noche();const i=e.targ
  pinta()});
 pinta()}
 }</script>
-<script defer src="escena.js"></script></body></html>
+<script defer src="escena.js?v=3"></script></body></html>
