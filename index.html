@@ -85,6 +85,9 @@ body.baila::before,body.baila::after{display:none}
 #fondo3{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;z-index:-2;pointer-events:none;display:block}.f3 #fondo{display:none}
 /* en el móvil los paneles dejan ver el fondo */
 .mov .pan{background:#fffdf7d9}.mov #aba{background:#fffdf7c7;border-radius:20px;padding:14px;margin:0 -2px}.mov #aba:empty{display:none}.mov #aba>h2:first-child{margin-top:0}.mov .gap{background:#fffc}.mov .gap.set{background:var(--sea)}
+/* reproductor de la victoria: fuera de la vista hasta que ganan (moverlo no lo recarga) */
+#vicp{position:fixed;left:-2000px;top:0;width:340px;visibility:hidden}#vicp.ve{position:static;width:auto;visibility:visible;margin:12px 0}#vicp[hidden]{display:none}
+#vicy{aspect-ratio:16/9;min-height:200px;width:100%;border-radius:18px;overflow:hidden;background:#22143a;border:3px solid #22143a}#vicy iframe{display:block;width:100%;height:100%;border:0}#vicn{margin:8px 4px 0;font-weight:700}#vicn:empty{display:none}
 </style></head><body><main id="app"><h1>Esto me suena</h1><p>Cargando… Si no avanza, abre el juego en Chrome o Safari.</p></main>
 <script>//---------------------------------------------------------------------
 //
@@ -2994,7 +2997,7 @@ const oye=async url=>{cual=url;R=null;try{const x=await(await fetch(url)).arrayB
 // estado del instante: golpe 0-1, nº de golpe y energía por bandas
 const E={golpe:0,num:0,ba:0,me:0,ag:0,vivo:0};let nAnt=-1;
 // en los móviles no hay música: el ordenador manda los golpes y por dónde va la canción (RM)
-const lee=(ms,dt)=>{const tr=RM?.on?RM.t+(Date.now()+RM.des-RM.h)/1000:-1,suena=audio?!audio.paused&&!audio.ended:tr>=0&&tr<31,Z=audio?R:RM?.g&&RM;E.vivo+=((suena?1:0)-E.vivo)*Math.min(1,dt*4);let g=0,b=[.25,.25,.25],k=E.num;
+const lee=(ms,dt)=>{const tr=RM?.on?RM.t+(Date.now()+RM.des-RM.h)/1000:-1,suena=audio?!audio.paused&&!audio.ended:tr>=0&&tr<(RM.dur||31),Z=audio?R:RM?.g&&RM;E.vivo+=((suena?1:0)-E.vivo)*Math.min(1,dt*4);let g=0,b=[.25,.25,.25],k=E.num;
  if(suena&&Z){const t=audio?audio.currentTime:tr;let lo=0,hi=Z.g.length;while(lo<hi){const m=lo+hi>>1;if(Z.g[m]<=t+.02)lo=m+1;else hi=m}
   k=lo;const d=lo?t+.02-Z.g[lo-1]:9;g=Math.exp(-d*6.5)*(.5+.5*(lo?Z.z[lo-1]:0));b=audio?[0,1,2].map(c=>R.b[c][Math.min(R.n-1,t*FPS|0)]):[g,.3+.4*g,.2+.6*g]}
  else{const t=ms/1000*(suena?1.9:.8);k=Math.floor(t);g=Math.exp(-(t%1)*4)*(suena?.5:.16)}
@@ -3024,7 +3027,7 @@ const cuadro=ms=>{requestAnimationFrame(cuadro);if(suave&&ms-ant<30)return;const
 const paso=(ms,dt,d=16)=>{lee(ms,dt);if(E.nuevo){meta+=E.vivo>.5?.11:.03;if((E.vivo>.5||suave)&&ondas.length<5)ondas.push({v:0,c:1+E.num%4})}
  giro+=(meta-giro)*Math.min(1,dt*9)+dt*.02;fase+=dt*(.5+E.vivo*(.7+1.6*E.me));ondas=ondas.filter(o=>(o.v+=dt*.62)<1);if(api.a3d)api.a3d(ms,dt,d,{E,giro,ondas,fase,ronda,T});else{mide();pinta()}
  const k=document.querySelector('.cab');k?.style.setProperty('--g',(1+E.golpe*.16*E.vivo).toFixed(3))};
-const api={E,oye,musica(a,url){audio=a;if(url)oye(url);else{cual='';R=null}},quieto,a3d:null,listo:null,get suave(){return suave},remoto(r,des){RM=r&&{on:r.on,t:r.t,h:r.h,des,g:r.g?.map(x=>x/100),z:r.z&&[...r.z].map(x=>x/9)}},analiza,tema(n){ronda=n},paso,get R(){return R},
+const api={E,oye,musica(a,url){audio=a;if(url)oye(url);else{cual='';R=null}},quieto,a3d:null,listo:null,get suave(){return suave},remoto(r,des){RM=r&&{dur:r.dur,on:r.on,t:r.t,h:r.h,des,g:r.g?.map(x=>x/100),z:r.z&&[...r.z].map(x=>x/9)}},analiza,tema(n){ronda=n},paso,get R(){return R},
  inicia(a,s){audio=a;suave=!!s;cv=document.createElement('canvas');cv.id='fondo';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);x=cv.getContext('2d',{alpha:false});if(!x){cv.remove();return}document.body.classList.add('baila');mide();if(quieto){pinta();addEventListener('resize',()=>{mide();pinta()});this.tema=n=>{ronda=n;pinta()}}else requestAnimationFrame(m=>{ant=m;cuadro(m)})}};return api})();
 window.Fondo=Fondo;
 const MAZOS={mix:['Mezcla de todo',()=>true],es:['Solo en español',s=>s.e],ant:['Clásicos hasta 1999',s=>s.y<2000],now:['Desde el 2000',s=>s.y>=2000]};
@@ -3192,7 +3195,7 @@ Fondo.inicia(au);Fondo.listo=()=>manda();render()}
 
 function movil(sala){
 const yo=leer('carab-yo')||rid(16);guardar('carab-yo',yo);let P=null,N=0,fa='',kd=0,enviado='',visto=0,cola=[],K=Date.now(),mio=null,ult='',gr=-1;
-app.innerHTML='<div id="arr">'+cab('Esto me suena','Conectando con la partida…')+'</div><div id="dice" class="pan" hidden><h2>¿Qué canción es?</h2><label for="gx" id="gl">Escribid título y artista para ganar 1 ficha</label><input id="gx" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><div class="row"><button class="dark" id="genv">Enviar</button></div><p id="gok" role="status"></p></div><div id="aba" class="lin"></div><p id="red" class="msg" role="status"></p>';
+app.innerHTML='<div id="arr">'+cab('Esto me suena','Conectando con la partida…')+'</div><div id="vicp"><div id="vicy"></div><p id="vicn" role="status"></p></div><div id="dice" class="pan" hidden><h2>¿Qué canción es?</h2><label for="gx" id="gl">Escribid título y artista para ganar 1 ficha</label><input id="gx" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send"><div class="row"><button class="dark" id="genv">Enviar</button></div><p id="gok" role="status"></p></div><div id="aba" class="lin"></div><p id="red" class="msg" role="status"></p>';
 document.body.classList.add('mov');Fondo.inicia(null,true);
 // Canción de la victoria: suena sola en los móviles del equipo que gana. Se descarga durante la partida
 // (el enlace de Deezer caduca a los 15 minutos) y el primer toque en la pantalla da permiso para que suene luego
@@ -3201,14 +3204,30 @@ const pide=u=>new Promise((ok,no)=>{const f='vc'+Math.random().toString(36).slic
 const baja=()=>vb?Promise.resolve():vp??=(async()=>{vt0=Date.now();try{let u='';try{u=(await pide('https://api.deezer.com/track/373784891?output=jsonp')).preview}catch{}
  if(!u)u=(await pide('https://itunes.apple.com/search?media=music&entity=song&limit=25&country=ES&term='+encodeURIComponent('Feel It AronChupa Edit La Vida Nuestra'))).results.find(x=>/feel it/i.test(x.trackName)&&/aronchupa/i.test(x.trackName+x.artistName))?.previewUrl;
  const x=await fetch(u);if(!x.ok)throw 0;vb=URL.createObjectURL(new Blob([await x.arrayBuffer()],{type:x.headers.get('content-type')||'audio/mpeg'}))}catch{}vp=null})();
-const vtxt=()=>{const b=$('vicb');if(b)b.textContent=vOn&&!vic.paused?'Parar la canción':'Poner la canción'};
-const suenaV=()=>{if(!vb)return baja().then(()=>{if(vb&&vOn)suenaV()});vic.loop=true;if(vic.src!==vb)vic.src=vb;Fondo.musica(vic,vb);vic.play().catch(vtxt)};
-const celebra=async si=>{if(si===vOn)return;vOn=si;if(!si){vic.pause();vic.loop=false;if(vb&&vic.src===vb)vic.currentTime=0;Fondo.musica(null);return}for(let i=0;i<6&&vOn&&!vb;i++){await baja();if(!vb)await new Promise(k=>setTimeout(k,3000))}if(vOn&&vb&&vic.paused)suenaV()};
+// Desde el principio: reproductor oficial de YouTube, colocado en el segundo 1. Si el móvil no lo deja arrancar solo,
+// suena el fragmento de Deezer hasta que toquen el vídeo
+const YV=['LZ3zPBamt7E','E31hyJDrE3o'],YG={dur:158,g:Array.from({length:290},(_,i)=>i*6000/110),z:'9'.repeat(290)};
+let yp=null,ylisto=false,yq=null,yn=0,ye=-9,yva=false,yt0=0,ytt=0;
+const ytape=()=>yq??=new Promise((ok,no)=>{if(window.YT?.Player)return ok();window.onYouTubeIframeAPIReady=ok;const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{s.remove();yq=null;no()};document.head.append(s)});
+const yprep=()=>{if(yp||yn>=YV.length)return;yp='va';ytape().then(()=>{$('vicy').innerHTML='<div></div>';yp=new YT.Player($('vicy').firstChild,{width:'100%',height:'100%',host:'https://www.youtube-nocookie.com',videoId:YV[yn],playerVars:{start:1,playsinline:1,rel:0},events:{
+ onReady(){ylisto=true;if(vOn)suenaY()},
+ onError(){yp=null;ylisto=false;yn++;if(yn<YV.length)yprep();else{$('vicp').hidden=!0;if(vOn&&vic.paused)suenaV()}},
+ onStateChange(e){ye=e.data;if(ye===1){yva=true;if(!vOn)return yp.pauseVideo();clearTimeout(ytt);vic.pause()}if(ye===0&&vOn){yp.seekTo(1,true);yp.playVideo()}vtxt()},
+ onAutoplayBlocked(){if(vOn&&vic.paused&&!ysuena())suenaV()}}})}).catch(()=>{yp=null;$('vicp').hidden=true;if(vOn&&vic.paused)suenaV()})};
+const ysuena=()=>ye===1||ye===3&&yva,suena=()=>vOn&&(!vic.paused||ysuena());
+const suenaY=()=>{try{yp.unMute();yp.setVolume(100);if(ye!==2)yp.seekTo(1,true);yp.playVideo()}catch{}clearTimeout(ytt);ytt=setTimeout(function f(n){if(!vOn||ye===1)return;if(ye===3&&!(n>1))return ytt=setTimeout(f,2500,(n||0)+1);if(vic.paused)suenaV()},2500)};
+const vtxt=()=>{const b=$('vicb');if(b)b.textContent=suena()?'Parar la canción':'Poner la canción';const n=$('vicn');if(n)n.textContent=vOn&&!vic.paused&&!yva&&ylisto?'Para oírla desde el principio, tocad el vídeo.':''};
+const suenaV=()=>{if(!vb)return baja().then(()=>{if(vb&&vOn&&!ysuena())suenaV()});vic.loop=true;if(vic.src!==vb)vic.src=vb;Fondo.musica(vic,vb);vic.play().catch(vtxt)};
+const celebra=si=>{if(si===vOn)return;vOn=si;$('vicp').classList.toggle('ve',si);if(!si){clearTimeout(ytt);if(ylisto)try{yp.pauseVideo()}catch{}vic.pause();vic.loop=false;if(vb&&vic.src===vb)vic.currentTime=0;Fondo.musica(null);yva=false;ye=-9;return}
+ $('vicp').hidden=yn>=YV.length;yprep();if(ylisto)suenaY();else if(yn>=YV.length)suenaV();else{clearTimeout(ytt);ytt=setTimeout(()=>{if(vOn&&!ysuena()&&vic.paused)suenaV()},5000)}};
+const vicboton=()=>{if(suena()){clearTimeout(ytt);vic.pause();if(ylisto)yp.pauseVideo();return}ylisto?suenaY():suenaV()};
+// el fondo late al tempo de la canción siguiendo por dónde va el vídeo
+setInterval(()=>{if(vOn&&ylisto&&(ysuena()||vic.paused)){Fondo.musica(null);Fondo.remoto({...YG,on:ye===1,t:yp.getCurrentTime?.()||0,h:Date.now()},0)}},400);
 for(const e of['play','pause'])vic.addEventListener(e,vtxt);
 const permiso=()=>{if(vOn||vic.src)return document.removeEventListener('click',permiso,true);vic.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';vic.play().catch(()=>{if(!vOn)vic.removeAttribute('src')})};document.addEventListener('click',permiso,true);
 // Relojes: se pregunta la hora al ordenador y vale la respuesta más rápida, para latir a la vez
 let des=0,ida=1e9,rit=null;const eco=()=>{ida+=4;R.di('c',{id:yo,a:'eco',c:Date.now()})};
-const R=red(sala,{t:'h',f(d){if(d.eco){const n=Date.now();if(d.eco===yo&&n-d.c<ida){ida=n-d.c;des=d.h-(d.c+n)/2;Fondo.remoto(rit,des)}return}if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;Fondo.remoto(rit=P.rit,des);const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;pinta()}},()=>{R.di('c',{id:yo,a:'hola'});eco()});setInterval(()=>document.hidden||eco(),4000);
+const R=red(sala,{t:'h',f(d){if(d.eco){const n=Date.now();if(d.eco===yo&&n-d.c<ida){ida=n-d.c;des=d.h-(d.c+n)/2;if(!vOn)Fondo.remoto(rit,des)}return}if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;rit=P.rit;if(!vOn)Fondo.remoto(rit,des);const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;pinta()}},()=>{R.di('c',{id:yo,a:'hola'});eco()});setInterval(()=>document.hidden||eco(),4000);
 // El anfitrión solo acepta mensajes en orden, así que se reenvía toda la cola hasta que los confirma
 const di=m=>{m.id=yo;m.k=K=Math.max(K+1,Date.now());if(m.a==='pon'||m.a==='dice')cola=cola.filter(x=>x.a!==m.a);cola.push(m);R.di('c',m)};
 setInterval(()=>{cola.forEach(m=>R.di('c',m));if(Date.now()-visto>9000){R.di('c',{id:yo,a:'hola'});$('red').textContent='Sin conexión con la pantalla principal. Reintentando…'}else $('red').textContent=''},1500);
@@ -3232,7 +3251,9 @@ const pinta=()=>{const t=P.dev?.[yo],e=P.teams[t];
  if(P.fase==='fin'){const w=ganan(P);a=(w.includes(e.n)?conf():'')+cab(w.includes(e.n)?(w.length>1?'¡Empate!':'¡Habéis ganado!'):'Gana '+esc(w.join(' y ')))+(w.includes(e.n)?`<div class="podio">${tres('copa',`data-d="${P.ron}"`)}${copa}</div><div class="row"><button class="dark" id="vicb" data-a="vic">Poner la canción</button></div>`:'')+marcador(P,t);z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`}}
  if(gr!==P.ron){gr=P.ron;kd=0;enviado='';$('gx').value=''}
  $('dice').hidden=!dice;if(dice)estadoDice(t);const h=a+'\u0000'+z;if(h!==ult){const foco=document.activeElement?.id==='nom';ult=h;const f=P.fase+P.ron;app.className=f!==fa?'entra':'';if(f!==fa)scrollTo(0,0);fa=f;$('arr').innerHTML=a;$('aba').innerHTML=z;window.E3D?.monta();if(foco&&$('nom')){$('nom').focus();$('nom').setSelectionRange(99,99)}}
- if(e&&P.fase!=='sala'&&!vb&&Date.now()-vt0>15e3)baja();celebra(!!e&&P.fase==='fin'&&ganan(P).includes(e.n));vtxt()};
+ if(e&&P.fase!=='sala'&&!vb&&Date.now()-vt0>15e3)baja();
+ // quien ya tiene las cartas para ganar deja el reproductor preparado mientras se ve la solución
+ if(e&&P.fase==='vuelta'&&e.line.length>=P.goal)yprep();celebra(!!e&&P.fase==='fin'&&ganan(P).includes(e.n));vtxt()};
 // Lo que ve el equipo debajo de la caja de la canción
 const estadoDice=t=>{const T=P.modo==='turnos',act=!T||t===P.turn,otro=P.teams[P.turn]?.n,x=$('gx').value.trim(),llego=kd&&(P.ack?.[yo]||0)>=kd,o=(P.env||[]).filter(k=>!T||k!==P.turn).indexOf(t)+1;
  $('gl').textContent=act?'Escribid título y artista para ganar 1 ficha':`Si ${otro} falla o no la escribe, la ficha es para el primero que envíe la buena`;
@@ -3242,7 +3263,7 @@ const envia=()=>{const x=$('gx').value.trim();if(!x||x===enviado||!P||P.fase!=='
 const pon=g=>{mio={g};di({a:'pon',g,ron:P.ron});pinta()};
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||!P)return;const a=b.dataset.a,v=+b.dataset.v;despierto();
  if(a==='entra')di({a,t:v});if(a==='crea'){const n=$('nom').value.trim();n?di({a:'entra',n}):$('nom').focus()}
- if(a==='vic')vic.paused?suenaV():vic.pause();if(a==='fuera'){P.dev={};pinta()}
+ if(a==='vic')vicboton();if(a==='fuera'){P.dev={};pinta()}
  if(a==='pon')pon(v);if(a==='buy')pon('buy');if(a==='noroba')pon(null);if(a==='musica'||a==='cambia')di({a,ron:P.ron})});
 $('gx').addEventListener('input',()=>P&&estadoDice(P.dev?.[yo]));$('gx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();envia()}});$('genv').addEventListener('click',envia);
 }
