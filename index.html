@@ -3281,9 +3281,15 @@ const vic=new Audio();let vb=null,vp=null,vt0=0,vOn=false;
 const pide=u=>new Promise((ok,no)=>{const f='vc'+Math.random().toString(36).slice(2),s=document.createElement('script'),t=setTimeout(no,9000);window[f]=d=>{clearTimeout(t);s.remove();ok(d)};s.onerror=no;s.src=u+'&callback='+f;document.head.append(s)});
 // Apple tiene una edición cuyo fragmento empieza con la canción; el de Deezer (un trozo de en medio) queda de reserva
 const baja=()=>vb?Promise.resolve():vp??=(async()=>{vt0=Date.now();for(const f of[async()=>[(await pide('https://itunes.apple.com/lookup?id=1470231455&country=ES')).results[0].previewUrl,'audio/mp4'],async()=>[(await pide('https://api.deezer.com/track/373784891?output=jsonp')).preview,'audio/mpeg']]){try{const[u,type]=await f(),x=await fetch(u);if(!x.ok)throw 0;vb=URL.createObjectURL(new Blob([await x.arrayBuffer()],{type}));break}catch{}}vp=null})();
+// Antes de la canción: cañones de confeti y aplausos (4,6 s), en el mismo reproductor para que valga el permiso del primer toque
+let ab=null,apl=false;const bajaA=()=>{ab??=fetch('aplausos.mp3?v=1').then(x=>{if(!x.ok)throw 0;return x.blob()}).then(x=>{ab=URL.createObjectURL(x)}).catch(()=>{ab=null})};
+const fiesta=()=>{if(typeof ab!=='string')return suenaV();apl=true;vic.loop=false;vic.src=ab;vic.play().catch(()=>{apl=false;vtxt()})};
+vic.addEventListener('ended',()=>{if(apl){apl=false;if(vOn)suenaV()}});vic.addEventListener('error',()=>{if(apl){apl=false;if(vOn)suenaV()}});
 const vtxt=()=>{const b=$('vicb');if(b)b.textContent=vOn&&!vic.paused?'Parar la canción':'Poner la canción'};
-const suenaV=()=>{if(!vb)return baja().then(()=>{if(vb&&vOn)suenaV()});vic.loop=true;if(vic.src!==vb)vic.src=vb;Fondo.musica(vic,vb);vic.play().catch(vtxt)};
-const celebra=async si=>{if(si===vOn)return;vOn=si;if(!si){vic.pause();vic.loop=false;if(vb&&vic.src===vb)vic.currentTime=0;Fondo.musica(null);return}for(let i=0;i<6&&vOn&&!vb;i++){await baja();if(!vb)await new Promise(k=>setTimeout(k,3000))}if(vOn&&vb&&vic.paused)suenaV()};
+const suenaV=()=>{apl=false;if(!vb)return baja().then(()=>{if(vb&&vOn&&!apl&&vic.paused)suenaV()});vic.loop=true;if(vic.src!==vb)vic.src=vb;Fondo.musica(vic,vb);vic.play().catch(vtxt)};
+const celebra=async si=>{if(si===vOn)return;vOn=si;if(!si){apl=false;vic.pause();vic.loop=false;Fondo.musica(null);return}
+ for(let i=0;i<20&&ab&&typeof ab!=='string'&&vOn;i++)await new Promise(k=>setTimeout(k,100));if(!vOn)return;fiesta();
+ for(let i=0;i<6&&vOn&&!vb;i++){await baja();if(!vb)await new Promise(k=>setTimeout(k,3000))}};
 for(const e of['play','pause'])vic.addEventListener(e,vtxt);
 const permiso=()=>{if(vOn||vic.src)return document.removeEventListener('click',permiso,true);vic.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';vic.play().catch(()=>{if(!vOn)vic.removeAttribute('src')})};document.addEventListener('click',permiso,true);
 // Relojes: se pregunta la hora al ordenador y vale la respuesta más rápida, para latir a la vez
@@ -3312,7 +3318,7 @@ const pinta=()=>{const t=P.dev?.[yo],e=P.teams[t];
  if(P.fase==='fin'){const w=ganan(P);a=(w.includes(e.n)?conf():'')+cab(w.includes(e.n)?(w.length>1?'¡Empate!':'¡Habéis ganado!'):'Gana '+esc(w.join(' y ')))+(w.includes(e.n)?`<div class="podio">${tres('copa',`data-d="${P.ron}"`)}${copa}</div><div class="row"><button class="dark" id="vicb" data-a="vic">Poner la canción</button></div>`:'')+marcador(P,t);z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`}}
  if(gr!==P.ron){gr=P.ron;kd=0;enviado='';$('gx').value=''}
  $('dice').hidden=!dice;if(dice)estadoDice(t);const h=a+'\u0000'+z;if(h!==ult){const foco=document.activeElement?.id==='nom';ult=h;const f=P.fase+P.ron;app.className=f!==fa?'entra':'';if(f!==fa)scrollTo(0,0);fa=f;$('arr').innerHTML=a;$('aba').innerHTML=z;window.E3D?.monta();if(foco&&$('nom')){$('nom').focus();$('nom').setSelectionRange(99,99)}}
- if(e&&P.fase!=='sala'&&!vb&&Date.now()-vt0>15e3)baja();celebra(!!e&&P.fase==='fin'&&ganan(P).includes(e.n));vtxt()};
+ if(e&&P.fase!=='sala'&&!vb&&Date.now()-vt0>15e3)baja();if(e&&P.fase!=='sala')bajaA();celebra(!!e&&P.fase==='fin'&&ganan(P).includes(e.n));vtxt()};
 // Lo que ve el equipo debajo de la caja de la canción
 const estadoDice=t=>{const T=P.modo==='turnos',act=!T||t===P.turn,otro=P.teams[P.turn]?.n,x=$('gx').value.trim(),llego=kd&&(P.ack?.[yo]||0)>=kd,o=(P.env||[]).filter(k=>!T||k!==P.turn).indexOf(t)+1;
  $('gl').textContent=act?'Escribid título y artista para ganar 1 ficha':`Si ${otro} falla o no la escribe, la ficha es para el primero que envíe la buena`;
