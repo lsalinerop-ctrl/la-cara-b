@@ -3471,14 +3471,14 @@ const red=(sala,oye,alConectar)=>{const cs=BROKERS.map(u=>{const c=mqtt.connect(
 const marcador=(s,yo)=>`<div class="score">${s.teams.map((e,i)=>`<div class="eqp ${(yo??(s.modo==='turnos'?s.turn:-1))===i?'on':''}" style="--c:${EQ[i%8]}">${vin(i)}<strong>${esc(e.n)} · ${e.line.length}/${s.goal}</strong>${coins(e.f)}<span class="pista">${Array.from({length:s.goal},(_,k)=>`<i class="${k<e.line.length?'x':''}"></i>`).join('')}</span></div>`).join('')}</div>`;
 const ganan=s=>{const m=Math.max(...s.teams.map(t=>t.line.length));return s.teams.filter(t=>t.line.length===m).map(t=>t.n)};
 const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres cortito como Hugo? Este es tu tutorial:</p><video id="tuto" src="tutorial.mp4?v=2" poster="tutorial.jpg?v=2" controls playsinline preload="none" width="960" height="960" aria-label="Vídeo tutorial narrado y con subtítulos: cómo se juega a Esto me suena"></video><ol>
-<li>La pantalla principal pone la música. Cada equipo juega desde su móvil.</li>
+<li>La canción suena en la pantalla principal y en los móviles a la vez. Si se oye eco, quitad el sonido en vuestro móvil con su botón.</li>
 <li>Todos empezáis con una canción en vuestra línea de tiempo y 2 fichas.</li>
 <li><strong>Todos a la vez:</strong> cada equipo coloca la misma canción en su propia línea. Quien acierta se la queda.</li>
 <li><strong>Por turnos:</strong> coloca un equipo. Los demás pueden robarle la carta apostando 1 ficha a otro hueco de su línea.</li>
 <li>Escribid el título y el artista y pulsad Enviar: si están bien, ganáis 1 ficha. Por turnos, primero cuenta el equipo que juega; si falla o no escribe, la ficha es para el primero de los demás que envió la buena.</li>
 <li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details><p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=20;
+const EDICION=21;
 const sala0=/^#sala-([a-z0-9]{6,20})$/.exec(location.hash)?.[1];
 sala0?movil(sala0):pantalla();
 addEventListener('hashchange',()=>location.reload());
@@ -3490,7 +3490,7 @@ let parada=false;const canal=window.BroadcastChannel&&new BroadcastChannel('cara
 const g0=leer(KEY);if(g0?.v===3)S={...S,...g0};
 const enlace=/^https?:/.test(location.protocol)?location.href.split('#')[0]+'#sala-'+S.sala:'';
 const apH=new Audio('aplausos.mp3?v=1');apH.preload='auto';
-const pub=()=>({ver:EDICION,nav:S.mazo==='nav',fase:S.fase,modo:S.modo,goal:S.goal,ron:S.ron,turn:S.turn,teams:S.teams,pick:S.pick,env:S.env,res:S.res,dev:S.dev,ack:S.ack,cur:S.fase==='vuelta'?S.cur:null,son:!au.paused&&!au.ended,rit:S.fase==='sala'||S.fase==='fin'?null:{on:!au.paused&&!au.ended,t:+au.currentTime.toFixed(3),h:Date.now(),...(Fondo.R&&{g:Fondo.R.g.map(x=>Math.round(x*100)),z:Fondo.R.z.map(x=>Math.round(x*9)).join('')})}});
+const pub=()=>({ver:EDICION,nav:S.mazo==='nav',fase:S.fase,modo:S.modo,goal:S.goal,ron:S.ron,turn:S.turn,teams:S.teams,pick:S.pick,env:S.env,res:S.res,dev:S.dev,ack:S.ack,cur:S.fase==='vuelta'?S.cur:null,son:!au.paused&&!au.ended,u:(S.fase==='juego'||S.fase==='vuelta')&&snd.st==='ok'&&snd.i===S.cur?au.src:null,rit:S.fase==='sala'||S.fase==='fin'?null:{on:!au.paused&&!au.ended,t:+au.currentTime.toFixed(3),h:Date.now(),...(Fondo.R&&{g:Fondo.R.g.map(x=>Math.round(x*100)),z:Fondo.R.z.map(x=>Math.round(x*9)).join('')})}});
 const R=red(S.sala,{t:'c',f:recibe},()=>{manda();estado()});
 const manda=()=>parada||R.di('h',{n:++N,s:pub()});setInterval(()=>{manda();estado()},3000);
 const estado=()=>{const e=$('red');if(e)e.textContent=R.ok()?'':'Sin conexión con los móviles. Reintentando…'};
@@ -3625,10 +3625,26 @@ const celebra=async si=>{if(si===vOn)return;vOn=si;if(!si){apl=apd=false;vic.pau
  for(let i=0;i<20&&ab&&typeof ab!=='string'&&vOn;i++)await new Promise(k=>setTimeout(k,100));if(!vOn)return;fiesta();
  for(let i=0;i<6&&vOn&&!vb;i++){await baja();if(!vb)await new Promise(k=>setTimeout(k,3000))}};
 for(const e of['play','pause'])vic.addEventListener(e,vtxt);
+// La canción también suena en el móvil, a la vez que en el ordenador. Se descarga entera para poder saltar
+// al segundo exacto; luego se corrige el desfase acelerando o frenando un poquito, sin cortes
+const can=new Audio();can.preload='auto';let cu=null,cb=null,mudo=!!leer('carab-mudo'),toque=false,salto=0;
+const meta=()=>rit.t+(Date.now()+des-rit.h)/1000;
+const sincro=()=>{const u=!mudo&&!document.hidden&&P?.u&&P.dev?.[yo]!=null&&P.teams[P.dev[yo]]?P.u:null;
+ if(P?.u&&P.u!==cu){cu=P.u;can.pause();if(cb)URL.revokeObjectURL(cb);cb=null}
+ if(u&&cb===null){cb='';const pon=x=>{if(cu!==u){if(x!==u)URL.revokeObjectURL(x);return}cb=x;can.src=x;salto=0;sincro()};
+  fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>pon(URL.createObjectURL(new Blob([d],{type:/\.m4a|\.aac|\.mp4/.test(u)?'audio/mp4':'audio/mpeg'})))).catch(()=>pon(u))}
+ if(!u||!cb||!rit?.on){if(cb&&!can.paused)can.pause();return}
+ const m=meta();if(can.duration&&m>=can.duration-.15)return;
+ if(can.paused){try{can.currentTime=Math.max(0,m)}catch{}can.play().then(()=>{if(toque){toque=false;pinta()}}).catch(e=>{if(e.name==='NotAllowedError'&&!toque){toque=true;pinta()}});return}
+ const f=can.currentTime-m;if(Math.abs(f)>.3){if(Date.now()-salto>1500){salto=Date.now();can.playbackRate=1;can.currentTime=Math.max(0,m+.03)}}else can.playbackRate=Math.abs(f)<.02?1:1-Math.max(-.05,Math.min(.05,f*.4))};
+setInterval(sincro,400);document.addEventListener('visibilitychange',sincro);
+// el primer toque en la pantalla da permiso para que suene después sin tocar nada
+document.addEventListener('click',()=>{if(!can.src){can.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';can.play().catch(()=>{if(!cb)can.removeAttribute('src')})}else sincro()},true);
+const bson=()=>`<button data-a="mudo" aria-pressed="${!mudo&&!toque}">${mudo?'🔇 Sin sonido en este móvil':toque?'🔈 Tocad para que suene aquí':'🔊 Suena en este móvil'}</button>`;
 const permiso=()=>{if(vOn||vic.src)return document.removeEventListener('click',permiso,true);vic.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';vic.play().catch(()=>{if(!vOn)vic.removeAttribute('src')})};document.addEventListener('click',permiso,true);
 // Relojes: se pregunta la hora al ordenador y vale la respuesta más rápida, para latir a la vez
 let des=0,ida=1e9,rit=null;const eco=()=>{ida+=4;R.di('c',{id:yo,a:'eco',c:Date.now()})};
-const R=red(sala,{t:'h',f(d){if(d.eco){const n=Date.now();if(d.eco===yo&&n-d.c<ida){ida=n-d.c;des=d.h-(d.c+n)/2;if(!vOn)Fondo.remoto(rit,des)}return}if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;if(P.ver>EDICION)try{if(sessionStorage.ver!=P.ver){sessionStorage.ver=P.ver;return location.replace(location.pathname+'?v='+P.ver+location.hash)}}catch{}rit=P.rit;if(!vOn)Fondo.remoto(rit,des);const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;pinta()}},()=>{R.di('c',{id:yo,a:'hola'});eco()});setInterval(()=>document.hidden||eco(),4000);
+const R=red(sala,{t:'h',f(d){if(d.eco){const n=Date.now();if(d.eco===yo&&n-d.c<ida){ida=n-d.c;des=d.h-(d.c+n)/2;if(!vOn)Fondo.remoto(rit,des)}return}if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;if(P.ver>EDICION)try{if(sessionStorage.ver!=P.ver){sessionStorage.ver=P.ver;return location.replace(location.pathname+'?v='+P.ver+location.hash)}}catch{}rit=P.rit;if(!vOn)Fondo.remoto(rit,des);const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;pinta();sincro()}},()=>{R.di('c',{id:yo,a:'hola'});eco()});setInterval(()=>document.hidden||eco(),4000);
 // El anfitrión solo acepta mensajes en orden, así que se reenvía toda la cola hasta que los confirma
 const di=m=>{m.id=yo;m.k=K=Math.max(K+1,Date.now());if(m.a==='pon'||m.a==='dice')cola=cola.filter(x=>x.a!==m.a);cola.push(m);R.di('c',m)};
 setInterval(()=>{cola.forEach(m=>R.di('c',m));if(Date.now()-visto>9000){R.di('c',{id:yo,a:'hola'});$('red').textContent='Sin conexión con la pantalla principal. Reintentando…'}else $('red').textContent=''},1500);
@@ -3643,12 +3659,13 @@ const pinta=()=>{const t=P.dev?.[yo],e=P.teams[t];navidad(P.nav);if(vnav!==!!P.n
  if(P.fase==='sala')a=cab(esc(e.n),'Estáis dentro. Empezamos en cuanto lo diga la pantalla principal.')+`<div class="plato on">${tres('toca','data-d="auto"')}<div class="disc spin"><b>♪</b></div><svg class="brazo" viewBox="0 0 60 260" aria-hidden="true"><circle cx="37" cy="36" r="22" fill="#e8d3b4"/><path d="M37 36v128l-20 52" fill="none" stroke="#f7ead3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 200l-14 38 14 5 14-38z" fill="#22143a"/><circle cx="37" cy="36" r="9" fill="#22143a"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span></div><div class="row"><button data-a="fuera">Este no es mi equipo</button></div>${reglas}`;
  if(P.fase==='juego'){dice=true;const col=P.teams[P.turn];
   a=cab(esc(e.n),`${e.line.length} de ${P.goal} cartas &nbsp; ${coins(e.f)}`);
-  if(act){const bloq=T&&Object.keys(P.pick).some(k=>+k!==t);a+=`<div class="row"><button data-a="musica">${P.son?'Parar la música':'Poner la canción'}</button></div>`;
+  a+=`<div class="row">${act?`<button data-a="musica">${P.son?'Parar la música':'Poner la canción'}</button>`:''}${bson()}</div>`;
+  if(act){const bloq=T&&Object.keys(P.pick).some(k=>+k!==t);
    z=`<h2>${sel!=null?(sel==='buy'?'Os lleváis la carta':'Colocada'):'¿Dónde va?'}</h2><p>${bloq?'Ya os intentan robar: no se puede cambiar.':sel!=null?'Podéis cambiarla hasta que se dé la vuelta.':'Tocad el hueco de vuestra línea.'}</p>${b0(e.line,sel,{},bloq)}
    <div class="row"><button data-a="buy" aria-pressed="${sel==='buy'}" ${e.f<3||bloq?'disabled':''}>Comprar carta (3 fichas)</button>${T?`<button data-a="cambia" ${e.f<1||sel!=null?'disabled':''}>Cambiar canción (1 ficha)</button>`:''}</div>`}
   else if(!Number.isInteger(P.pick[P.turn]))z=`<p class="msg">${P.pick[P.turn]==='buy'?esc(col.n)+' compra la carta.':'Juega '+esc(col.n)+'. Cuando coloque, podréis robar.'}</p><h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`;
   else{const o={};for(const k in P.pick)if(+k!==t)o[P.pick[k]]=P.teams[k].n;z=`<h2>¿Robáis a ${esc(col.n)}?</h2><p>${e.f?'Si creéis que falla, tocad el hueco bueno. Cuesta 1 ficha.':'No os quedan fichas para robar.'}</p>${b0(col.line,sel,o,!e.f)}${sel!=null?'<div class="row"><button data-a="noroba">Mejor no robamos</button></div>':''}`}}
- if(P.fase==='vuelta'&&P.cur!=null){const s=SONGS[P.cur],r=P.res[t];a=(r?.ok?conf():'')+cab(r?.ok?'¡Carta para vosotros!':r&&'ok' in r?'Esta vez no':'Ronda terminada')+`<div class="reveal" ${rc(P.ron)}>${tres('carta',`data-y="${s.y}" data-k="${P.ron}" data-d="${P.ron}" ${r?.ok?'data-ok="1"':''}`)}<div class="big">${s.y}</div><strong>${esc(s.t)}</strong><span>${esc(s.a)}</span></div>${r?.fi?'<p class="msg">Título y artista bien: +1 ficha para vosotros.</p>':P.modo==='turnos'&&Object.keys(P.res).some(k=>P.res[k].fi)?`<p>La ficha por título y artista es para ${esc(P.teams[Object.keys(P.res).find(k=>P.res[k].fi)].n)}.</p>`:''}`;z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div><p></p>${marcador(P,t)}`}
+ if(P.fase==='vuelta'&&P.cur!=null){const s=SONGS[P.cur],r=P.res[t];a=(r?.ok?conf():'')+cab(r?.ok?'¡Carta para vosotros!':r&&'ok' in r?'Esta vez no':'Ronda terminada')+`<div class="reveal" ${rc(P.ron)}>${tres('carta',`data-y="${s.y}" data-k="${P.ron}" data-d="${P.ron}" ${r?.ok?'data-ok="1"':''}`)}<div class="big">${s.y}</div><strong>${esc(s.t)}</strong><span>${esc(s.a)}</span></div>${r?.fi?'<p class="msg">Título y artista bien: +1 ficha para vosotros.</p>':P.modo==='turnos'&&Object.keys(P.res).some(k=>P.res[k].fi)?`<p>La ficha por título y artista es para ${esc(P.teams[Object.keys(P.res).find(k=>P.res[k].fi)].n)}.</p>`:''}`;a+=`<div class="row">${bson()}</div>`;z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div><p></p>${marcador(P,t)}`}
  if(P.fase==='fin'){const w=ganan(P);a=(w.includes(e.n)?conf():'')+cab(w.includes(e.n)?(w.length>1?'¡Empate!':'¡Habéis ganado!'):'Gana '+esc(w.join(' y ')))+(w.includes(e.n)?`<div class="podio">${tres('copa',`data-d="${P.ron}"`)}${copa}</div><div class="row"><button class="dark" id="vicb" data-a="vic">Poner la canción</button></div>`:'')+marcador(P,t);z=`<h2>Vuestra línea</h2><div class="lista">${e.line.map(song).join('')}</div>`}}
  if(gr!==P.ron){gr=P.ron;kd=0;enviado='';$('gx').value=''}
  $('dice').hidden=!dice;if(dice)estadoDice(t);const h=a+'\u0000'+z;if(h!==ult){const foco=document.activeElement?.id==='nom';ult=h;const f=P.fase+P.ron;app.className=f!==fa?'entra':'';if(f!==fa)scrollTo(0,0);fa=f;$('arr').innerHTML=a;$('aba').innerHTML=z;window.E3D?.monta();if(foco&&$('nom')){$('nom').focus();$('nom').setSelectionRange(99,99)}}
@@ -3662,7 +3679,7 @@ const envia=()=>{const x=$('gx').value.trim();if(!x||x===enviado||!P||P.fase!=='
 const pon=g=>{mio={g};di({a:'pon',g,ron:P.ron});pinta()};
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||!P)return;const a=b.dataset.a,v=+b.dataset.v;despierto();
  if(a==='entra')di({a,t:v});if(a==='crea'){const n=$('nom').value.trim();n?di({a:'entra',n}):$('nom').focus()}
- if(a==='vic')!vic.paused?vic.pause():apd?suenaV():fiesta();if(a==='fuera'){P.dev={};pinta()}
+ if(a==='mudo'){if(toque)sincro();else{mudo=!mudo;guardar('carab-mudo',mudo);sincro()}pinta()}if(a==='vic')!vic.paused?vic.pause():apd?suenaV():fiesta();if(a==='fuera'){P.dev={};pinta()}
  if(a==='pon')pon(v);if(a==='buy')pon('buy');if(a==='noroba')pon(null);if(a==='musica'||a==='cambia')di({a,ron:P.ron})});
 $('gx').addEventListener('input',()=>P&&estadoDice(P.dev?.[yo]));$('gx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();envia()}});$('genv').addEventListener('click',envia);
 }
