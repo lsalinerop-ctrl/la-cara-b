@@ -3471,14 +3471,14 @@ const red=(sala,oye,alConectar)=>{const cs=BROKERS.map(u=>{const c=mqtt.connect(
 const marcador=(s,yo)=>`<div class="score">${s.teams.map((e,i)=>`<div class="eqp ${(yo??(s.modo==='turnos'?s.turn:-1))===i?'on':''}" style="--c:${EQ[i%8]}">${vin(i)}<strong>${esc(e.n)} · ${e.line.length}/${s.goal}</strong>${coins(e.f)}<span class="pista">${Array.from({length:s.goal},(_,k)=>`<i class="${k<e.line.length?'x':''}"></i>`).join('')}</span></div>`).join('')}</div>`;
 const ganan=s=>{const m=Math.max(...s.teams.map(t=>t.line.length));return s.teams.filter(t=>t.line.length===m).map(t=>t.n)};
 const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres cortito como Hugo? Este es tu tutorial:</p><video id="tuto" src="tutorial.mp4?v=2" poster="tutorial.jpg?v=2" controls playsinline preload="none" width="960" height="960" aria-label="Vídeo tutorial narrado y con subtítulos: cómo se juega a Esto me suena"></video><ol>
-<li>La canción suena en la pantalla principal y en los móviles a la vez. Si se oye eco, quitad el sonido en vuestro móvil con su botón.</li>
+<li>La canción suena en la pantalla principal. Si no la oís bien, pulsad «Escuchar en este móvil» y ponedla las veces que queráis.</li>
 <li>Todos empezáis con una canción en vuestra línea de tiempo y 2 fichas.</li>
 <li><strong>Todos a la vez:</strong> cada equipo coloca la misma canción en su propia línea. Quien acierta se la queda.</li>
 <li><strong>Por turnos:</strong> coloca un equipo. Los demás pueden robarle la carta apostando 1 ficha a otro hueco de su línea.</li>
 <li>Escribid el título y el artista y pulsad Enviar: si están bien, ganáis 1 ficha. Por turnos, primero cuenta el equipo que juega; si falla o no escribe, la ficha es para el primero de los demás que envió la buena.</li>
 <li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details><p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=22;
+const EDICION=23;
 const sala0=/^#sala-([a-z0-9]{6,20})$/.exec(location.hash)?.[1];
 sala0?movil(sala0):pantalla();
 addEventListener('hashchange',()=>location.reload());
@@ -3625,34 +3625,19 @@ const celebra=async si=>{if(si===vOn)return;vOn=si;if(!si){apl=apd=false;vic.pau
  for(let i=0;i<20&&ab&&typeof ab!=='string'&&vOn;i++)await new Promise(k=>setTimeout(k,100));if(!vOn)return;fiesta();
  for(let i=0;i<6&&vOn&&!vb;i++){await baja();if(!vb)await new Promise(k=>setTimeout(k,3000))}};
 for(const e of['play','pause'])vic.addEventListener(e,vtxt);
-// La canción también suena en el móvil, a la vez que en el ordenador. Se descarga entera, se coloca en su segundo
-// al empezar (con un solo retoque) y luego se deja en paz: cada salto o cambio de velocidad se oye como un corte
-const can=new Audio();can.preload='auto';let cu=null,cb=null,mudo=!!leer('carab-mudo'),toque=false,cero=null,otro=0,otroN=0,arr=.05,ret=0,mal=0,ult1=0,fin1=false;
-const meta=()=>(Date.now()-cero)/1000;
-can.addEventListener('ended',()=>{fin1=true});
-const coloca=x=>{ult1=Date.now();mal=0;try{can.currentTime=Math.max(0,x)}catch{}};
-const sincro=()=>{const u=!mudo&&P?.u&&P.dev?.[yo]!=null&&P.teams[P.dev[yo]]?P.u:null;
- if(P?.u&&P.u!==cu){cu=P.u;can.pause();if(cb)URL.revokeObjectURL(cb);cb=null;cero=null}
- if(u&&cb===null){cb='';const pon=x=>{if(cu!==u){if(x!==u)URL.revokeObjectURL(x);return}cb=x;can.src=x;fin1=false;sincro()};
-  fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>pon(URL.createObjectURL(new Blob([d],{type:/\.m4a|\.aac|\.mp4/.test(u)?'audio/mp4':'audio/mpeg'})))).catch(()=>pon(u))}
- if(!u||!cb||!rit?.on){if(cb&&!can.paused)can.pause();cero=null;return}
- // cuándo empezó la canción según el ordenador; solo se cambia si dos avisos seguidos dicen que se ha movido de verdad
- const z=rit.h-des-rit.t*1000;if(cero===null){cero=z;ret=0;fin1=false}
- else if(Math.abs(z-cero)>900){if(otroN!==N){otro=otroN&&Math.abs(z-otro.z)<400?{z,v:otro.v+1}:{z,v:1};otroN=N;if(otro.v>1){cero=z;otroN=0;ret=0;fin1=false;if(!can.paused)coloca(meta()+arr)}}}else otroN=0;
- const m=meta();if(fin1||can.duration&&m>=can.duration-.15)return;
- if(can.paused){coloca(m+arr);can.play().then(()=>{if(toque){toque=false;pinta()}}).catch(e=>{if(e.name==='NotAllowedError'&&!toque){toque=true;pinta()}});return}
- const f=can.currentTime-m,h=Date.now()-ult1;if(h<500||can.seeking)return;
- // un retoque al empezar; después, solo si lleva 2 segundos desfasada más de 1 segundo
- if(!ret){ret=1;if(Math.abs(f)>.09&&Math.abs(f)<3){arr=Math.max(0,Math.min(.8,arr-f));coloca(meta()+arr)}else if(Math.abs(f)>=3)coloca(meta()+arr);return}
- mal=Math.abs(f)>1?mal+1:0;if(mal>4&&h>8000)coloca(m+arr)};
-setInterval(sincro,400);
-// el primer toque en la pantalla da permiso para que suene después sin tocar nada
-document.addEventListener('click',()=>{if(!can.src){can.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';can.play().catch(()=>{if(!cb)can.removeAttribute('src')})}else sincro()},true);
-const bson=()=>`<button data-a="mudo" aria-pressed="${!mudo&&!toque}">${mudo?'🔇 Sin sonido en este móvil':toque?'🔈 Tocad para que suene aquí':'🔊 Suena en este móvil'}</button>`;
+// La canción también suena en el móvil, pero solo si el equipo le da a su botón, y a su aire: no sigue al ordenador.
+// Se descarga entera en cuanto sale para que empiece al momento y no se corte
+const can=new Audio();can.preload='auto';let cu=null,cb=null;
+const sincro=()=>{const u=P?.u&&P.teams[P.dev?.[yo]]?P.u:null;if(u===cu)return;
+ cu=u;can.pause();if(cb)URL.revokeObjectURL(cb);cb=null;can.removeAttribute('src');if(!u)return;
+ fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>{if(cu!==u||can.getAttribute('src'))return;cb=URL.createObjectURL(new Blob([d],{type:/\.m4a|\.aac|\.mp4/.test(u)?'audio/mp4':'audio/mpeg'}));can.src=cb}).catch(()=>{})};
+const oir=()=>{if(!cu)return;if(!can.paused)return can.pause();if(!can.getAttribute('src'))can.src=cu;if(can.ended)can.currentTime=0;can.play().catch(()=>{})};
+for(const e of['play','pause','ended'])can.addEventListener(e,()=>P&&pinta());
+const bson=()=>`<button data-a="mudo" ${P.u?'':'disabled'}>${!P.u?'Preparando la canción…':can.paused||can.ended?'🔊 Escuchar en este móvil':'Parar en este móvil'}</button>`;
 const permiso=()=>{if(vOn||vic.src)return document.removeEventListener('click',permiso,true);vic.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';vic.play().catch(()=>{if(!vOn)vic.removeAttribute('src')})};document.addEventListener('click',permiso,true);
 // Relojes: se pregunta la hora al ordenador y vale la respuesta más rápida, para latir a la vez
 let des=0,ida=1e9,rit=null;const eco=()=>{ida+=4;R.di('c',{id:yo,a:'eco',c:Date.now()})};
-const R=red(sala,{t:'h',f(d){if(d.eco){const n=Date.now();if(d.eco===yo&&n-d.c<ida){ida=n-d.c;des=d.h-(d.c+n)/2;if(!vOn)Fondo.remoto(rit,des)}return}if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;if(P.ver>EDICION)try{if(sessionStorage.ver!=P.ver){sessionStorage.ver=P.ver;return location.replace(location.pathname+'?v='+P.ver+location.hash)}}catch{}rit=P.rit;if(!vOn)Fondo.remoto(rit,des);const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;pinta();sincro()}},()=>{R.di('c',{id:yo,a:'hola'});eco()});setInterval(()=>document.hidden||eco(),4000);
+const R=red(sala,{t:'h',f(d){if(d.eco){const n=Date.now();if(d.eco===yo&&n-d.c<ida){ida=n-d.c;des=d.h-(d.c+n)/2;if(!vOn)Fondo.remoto(rit,des)}return}if(!(d.n>N)||!d.s)return;N=d.n;visto=Date.now();P=d.s;if(P.ver>EDICION)try{if(sessionStorage.ver!=P.ver){sessionStorage.ver=P.ver;return location.replace(location.pathname+'?v='+P.ver+location.hash)}}catch{}rit=P.rit;if(!vOn)Fondo.remoto(rit,des);const a=P.ack?.[yo]||0;cola=cola.filter(m=>m.k>a);if(!cola.some(m=>m.a==='pon'))mio=null;sincro();pinta()}},()=>{R.di('c',{id:yo,a:'hola'});eco()});setInterval(()=>document.hidden||eco(),4000);
 // El anfitrión solo acepta mensajes en orden, así que se reenvía toda la cola hasta que los confirma
 const di=m=>{m.id=yo;m.k=K=Math.max(K+1,Date.now());if(m.a==='pon'||m.a==='dice')cola=cola.filter(x=>x.a!==m.a);cola.push(m);R.di('c',m)};
 setInterval(()=>{cola.forEach(m=>R.di('c',m));if(Date.now()-visto>9000){R.di('c',{id:yo,a:'hola'});$('red').textContent='Sin conexión con la pantalla principal. Reintentando…'}else $('red').textContent=''},1500);
@@ -3667,7 +3652,7 @@ const pinta=()=>{const t=P.dev?.[yo],e=P.teams[t];navidad(P.nav);if(vnav!==!!P.n
  if(P.fase==='sala')a=cab(esc(e.n),'Estáis dentro. Empezamos en cuanto lo diga la pantalla principal.')+`<div class="plato on">${tres('toca','data-d="auto"')}<div class="disc spin"><b>♪</b></div><svg class="brazo" viewBox="0 0 60 260" aria-hidden="true"><circle cx="37" cy="36" r="22" fill="#e8d3b4"/><path d="M37 36v128l-20 52" fill="none" stroke="#f7ead3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 200l-14 38 14 5 14-38z" fill="#22143a"/><circle cx="37" cy="36" r="9" fill="#22143a"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span></div><div class="row"><button data-a="fuera">Este no es mi equipo</button></div>${reglas}`;
  if(P.fase==='juego'){dice=true;const col=P.teams[P.turn];
   a=cab(esc(e.n),`${e.line.length} de ${P.goal} cartas &nbsp; ${coins(e.f)}`);
-  a+=`<div class="row">${act?`<button data-a="musica">${P.son?'Parar la música':'Poner la canción'}</button>`:''}${bson()}</div>`;
+  a+=`<div class="row">${act?`<button data-a="musica">${P.son?'Parar en el ordenador':'Poner en el ordenador'}</button>`:''}${bson()}</div>`;
   if(act){const bloq=T&&Object.keys(P.pick).some(k=>+k!==t);
    z=`<h2>${sel!=null?(sel==='buy'?'Os lleváis la carta':'Colocada'):'¿Dónde va?'}</h2><p>${bloq?'Ya os intentan robar: no se puede cambiar.':sel!=null?'Podéis cambiarla hasta que se dé la vuelta.':'Tocad el hueco de vuestra línea.'}</p>${b0(e.line,sel,{},bloq)}
    <div class="row"><button data-a="buy" aria-pressed="${sel==='buy'}" ${e.f<3||bloq?'disabled':''}>Comprar carta (3 fichas)</button>${T?`<button data-a="cambia" ${e.f<1||sel!=null?'disabled':''}>Cambiar canción (1 ficha)</button>`:''}</div>`}
@@ -3687,7 +3672,7 @@ const envia=()=>{const x=$('gx').value.trim();if(!x||x===enviado||!P||P.fase!=='
 const pon=g=>{mio={g};di({a:'pon',g,ron:P.ron});pinta()};
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||!P)return;const a=b.dataset.a,v=+b.dataset.v;despierto();
  if(a==='entra')di({a,t:v});if(a==='crea'){const n=$('nom').value.trim();n?di({a:'entra',n}):$('nom').focus()}
- if(a==='mudo'){if(toque)sincro();else{mudo=!mudo;guardar('carab-mudo',mudo);sincro()}pinta()}if(a==='vic')!vic.paused?vic.pause():apd?suenaV():fiesta();if(a==='fuera'){P.dev={};pinta()}
+ if(a==='mudo')oir();if(a==='vic')!vic.paused?vic.pause():apd?suenaV():fiesta();if(a==='fuera'){P.dev={};pinta()}
  if(a==='pon')pon(v);if(a==='buy')pon('buy');if(a==='noroba')pon(null);if(a==='musica'||a==='cambia')di({a,ron:P.ron})});
 $('gx').addEventListener('input',()=>P&&estadoDice(P.dev?.[yo]));$('gx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();envia()}});$('genv').addEventListener('click',envia);
 }
