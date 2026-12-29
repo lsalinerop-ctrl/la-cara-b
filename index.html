@@ -3399,7 +3399,7 @@ const oye=async url=>{cual=url;R=null;try{const x=await(await fetch(url)).arrayB
 // estado del instante: golpe 0-1, nº de golpe y energía por bandas
 const E={golpe:0,num:0,ba:0,me:0,ag:0,vivo:0};let nAnt=-1;
 // en los móviles no hay música: el ordenador manda los golpes y por dónde va la canción (RM)
-const lee=(ms,dt)=>{const tr=RM?.on?RM.t+(Date.now()+RM.des-RM.h)/1000:-1,suena=audio?!audio.paused&&!audio.ended:tr>=0&&tr<(RM.dur||31),Z=audio?R:RM?.g&&RM;E.vivo+=((suena?1:0)-E.vivo)*Math.min(1,dt*4);let g=0,b=[.25,.25,.25],k=E.num;
+const lee=(ms,dt)=>{const tr=RM?.on?RM.t+(Date.now()+RM.des-RM.h)/1000*(RM.v||1):-1,suena=audio?!audio.paused&&!audio.ended:tr>=0&&tr<(RM.dur||31),Z=audio?R:RM?.g&&RM;E.vivo+=((suena?1:0)-E.vivo)*Math.min(1,dt*4);let g=0,b=[.25,.25,.25],k=E.num;
  if(suena&&Z){const t=audio?audio.currentTime:tr;let lo=0,hi=Z.g.length;while(lo<hi){const m=lo+hi>>1;if(Z.g[m]<=t+.02)lo=m+1;else hi=m}
   k=lo;const d=lo?t+.02-Z.g[lo-1]:9;g=Math.exp(-d*6.5)*(.5+.5*(lo?Z.z[lo-1]:0));b=audio?[0,1,2].map(c=>R.b[c][Math.min(R.n-1,t*FPS|0)]):[g,.3+.4*g,.2+.6*g]}
  else{const t=ms/1000*(suena?1.9:.8);k=Math.floor(t);g=Math.exp(-(t%1)*4)*(suena?.5:.16)}
@@ -3438,7 +3438,7 @@ const cuadro=ms=>{requestAnimationFrame(cuadro);if(suave&&ms-ant<30)return;const
 const paso=(ms,dt,d=16)=>{lee(ms,dt);if(E.nuevo){meta+=E.vivo>.5?.11:.03;if((E.vivo>.5||suave)&&ondas.length<5)ondas.push({v:0,c:1+E.num%4})}
  giro+=(meta-giro)*Math.min(1,dt*9)+dt*.02;fase+=dt*(.5+E.vivo*(.7+1.6*E.me));ondas=ondas.filter(o=>(o.v+=dt*.62)<1);if(api.a3d)api.a3d(ms,dt,d,{E,giro,ondas,fase,ronda,T});else{mide();(ronda>7?pintaN:pinta)()}
  const k=document.querySelector('.cab');k?.style.setProperty('--g',(1+E.golpe*.16*E.vivo).toFixed(3))};
-const api={E,oye,musica(a,url){audio=a;if(url)oye(url);else{cual='';R=null}},quieto,a3d:null,listo:null,get suave(){return suave},remoto(r,des){RM=r&&{dur:r.dur,on:r.on,t:r.t,h:r.h,des,g:r.g?.map(x=>x/100),z:r.z&&[...r.z].map(x=>x/9)}},analiza,navidad(v){nv=v;this.tema(ronda)},tema(n){ronda=n%8+(nv?8:0)},paso,get R(){return R},
+const api={E,oye,musica(a,url){audio=a;if(url)oye(url);else{cual='';R=null}},quieto,a3d:null,listo:null,get suave(){return suave},remoto(r,des){RM=r&&{v:r.v,dur:r.dur,on:r.on,t:r.t,h:r.h,des,g:r.g?.map(x=>x/100),z:r.z&&[...r.z].map(x=>x/9)}},analiza,navidad(v){nv=v;this.tema(ronda)},tema(n){ronda=n%8+(nv?8:0)},paso,get R(){return R},
  inicia(a,s){audio=a;suave=!!s;cv=document.createElement('canvas');cv.id='fondo';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);x=cv.getContext('2d',{alpha:false});if(!x){cv.remove();return}document.body.classList.add('baila');mide();if(quieto){pinta();addEventListener('resize',()=>{mide();pinta()});this.tema=n=>{ronda=n%8+(nv?8:0);(nv?pintaN:pinta)()}}else requestAnimationFrame(m=>{ant=m;cuadro(m)})}};return api})();
 window.Fondo=Fondo;
 // n = navideña: solo sale en su mazo
@@ -3456,6 +3456,9 @@ const fits=(line,g,y)=>(g===0||SONGS[line[g-1]].y<=y)&&(g===line.length||SONGS[l
 const EQ=['#dc1f5c','#0a7a80','#7a2fd0','#c24a00','#1f5fbf','#2f7a35','#a3168a','#7a5200'];
 const song=i=>{const s=SONGS[i];return`<div class="song" style="--c:${COL[s.y/10|0]};${dc(i*5+3)}"><b>${s.y}</b><span><strong>${esc(s.t)}</strong><small>${esc(s.a)}</small></span><i></i></div>`};
 const fich=n=>n+(n===1?' ficha':' fichas');
+// Antitrampas: mientras se adivina, la canción suena medio tono más aguda o más grave (tono y velocidad a la vez).
+// De oído se reconoce igual, pero la huella que buscan Shazam y parecidas ya no coincide. Al dar la vuelta suena la original
+const tono=(el,v)=>{if(el.playbackRate===v&&el.defaultPlaybackRate===v)return;for(const k of['preservesPitch','webkitPreservesPitch','mozPreservesPitch'])if(k in el)el[k]=false;el.defaultPlaybackRate=v;el.playbackRate=v};
 const MAXF=5; // fichas como mucho por equipo
 const coins=(n,nueva)=>`<span class="coins" role="img" aria-label="${fich(n)} de ${MAXF}">${Array.from({length:MAXF},(_,i)=>`<i class="${i>=n?'v':nueva&&i===n-1?'nu':''}"></i>`).join('')}</span>`;
 // Celebración al ganar una ficha: moneda gigante, brillo, sonido y vibración
@@ -3496,7 +3499,7 @@ const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres
 <li>También podéis jugar cada uno por su cuenta, o una persona sola en esta pantalla: gana al llegar a las cartas elegidas con las menos canciones posibles.</li>
 <li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details><p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=26;
+const EDICION=27;
 // Al jugar cada uno por su cuenta, los textos pasan de «vosotros» a «tú»
 const SING=[['¿Qué equipo sois?','¿Quién eres?'],['Elegid el vuestro:','Elige tu nombre:'],['O cread uno nuevo','O entra con otro nombre'],['Poned vuestro nombre','Pon tu nombre'],['Nombre del equipo','Nombre'],['Estáis dentro','Estás dentro'],['Este no es mi equipo','Este no soy yo'],['Vuestra línea','Tu línea'],['Tocad el hueco de vuestra línea','Toca el hueco de tu línea'],['Podéis cambiarla','Puedes cambiarla'],['Os lleváis la carta','Te llevas la carta'],['¡Habéis ganado!','¡Has ganado!'],['¡Carta para vosotros!','¡Carta para ti!'],['ficha para vosotros','ficha para ti'],['¿Robáis a','¿Robas a'],['Si creéis que falla, tocad','Si crees que falla, toca'],['No os quedan','No te quedan'],['Mejor no robamos','Mejor no robo'],['podréis robar','podrás robar'],['Ya os intentan','Ya te intentan'],['Si la cambiáis, pasáis','Si la cambias, pasas'],['Vais ','Vas '],['Ya tenéis','Ya tienes'],['gastad alguna','gasta alguna'],['Escribid título','Escribe título'],['Colocad la canción en vuestro móvil','Colocad la canción, cada uno en su móvil']];
 const sing=(s,si)=>si?SING.reduce((h,[x,y])=>h.replaceAll(x,y),s):s;
@@ -3506,12 +3509,13 @@ addEventListener('hashchange',()=>location.reload());
 
 function pantalla(){
 const KEY='carab3';
-let S={v:3,indi:false,solo:false,antes:null,sn:0,sala:rid(12),modo:'todos',fase:'sala',names:'',size:2,goal:10,mazo:'mix',teams:[],dev:{},ack:{},seen:[],ron:0,pick:{},guess:{},env:[],orden:[],res:{},turn:0},H=[],ask=false,N=Date.now();
+let S={v:3,anti:true,vel:1.06,indi:false,solo:false,antes:null,sn:0,sala:rid(12),modo:'todos',fase:'sala',names:'',size:2,goal:10,mazo:'mix',teams:[],dev:{},ack:{},seen:[],ron:0,pick:{},guess:{},env:[],orden:[],res:{},turn:0},H=[],ask=false,N=Date.now();
 let parada=false;const canal=window.BroadcastChannel&&new BroadcastChannel('carab');canal?.postMessage('nueva');if(canal)canal.onmessage=()=>{if(parada)return;parada=true;au.pause();vicH.pause();app.className='';app.innerHTML=cab('Abierto en otra pestaña','La partida sigue allí, para que no se pisen.')+'<button class="main" id="aqui">Seguir en esta pestaña</button>';$('aqui').onclick=()=>location.reload()};
 const g0=leer(KEY);if(g0?.v===3)S={...S,...g0};S.teams.forEach(e=>{e.f=Math.min(MAXF,e.f)});
 const enlace=/^https?:/.test(location.protocol)?location.href.split('#')[0]+'#sala-'+S.sala:'';
 const apH=new Audio('aplausos.mp3?v=1');apH.preload='auto';
-const pub=()=>({ver:EDICION,ind:S.indi,solo:S.solo,nav:S.mazo==='nav',fase:S.fase,modo:S.modo,goal:S.goal,ron:S.ron,turn:S.turn,teams:S.teams,pick:S.pick,env:S.env,res:S.res,dev:S.dev,ack:S.ack,cur:S.fase==='vuelta'?S.cur:null,son:!au.paused&&!au.ended,u:(S.fase==='juego'||S.fase==='vuelta')&&snd.st==='ok'&&snd.i===S.cur?au.src:null,rit:S.fase==='sala'||S.fase==='fin'?null:{on:!au.paused&&!au.ended,t:+au.currentTime.toFixed(3),h:Date.now(),...(Fondo.R&&{g:Fondo.R.g.map(x=>Math.round(x*100)),z:Fondo.R.z.map(x=>Math.round(x*9)).join('')})}});
+const velo=()=>S.anti&&S.fase==='juego'?S.vel:1;
+const pub=()=>({ver:EDICION,vel:velo(),ind:S.indi,solo:S.solo,nav:S.mazo==='nav',fase:S.fase,modo:S.modo,goal:S.goal,ron:S.ron,turn:S.turn,teams:S.teams,pick:S.pick,env:S.env,res:S.res,dev:S.dev,ack:S.ack,cur:S.fase==='vuelta'?S.cur:null,son:!au.paused&&!au.ended,u:(S.fase==='juego'||S.fase==='vuelta')&&snd.st==='ok'&&snd.i===S.cur?au.src:null,rit:S.fase==='sala'||S.fase==='fin'?null:{v:velo(),on:!au.paused&&!au.ended,t:+au.currentTime.toFixed(3),h:Date.now(),...(Fondo.R&&{g:Fondo.R.g.map(x=>Math.round(x*100)),z:Fondo.R.z.map(x=>Math.round(x*9)).join('')})}});
 const R=red(S.sala,{t:'c',f:recibe},()=>{manda();estado()});
 const manda=()=>parada||R.di('h',{n:++N,s:pub()});setInterval(()=>{manda();estado()},3000);
 const estado=()=>{const e=$('red');if(e)e.textContent=R.ok()?'':'Sin conexión con los móviles. Reintentando…'};
@@ -3521,7 +3525,7 @@ const draw1=()=>{if(!S.deck.length){const u=new Set(S.teams.flatMap(e=>e.line).c
 // fi = ha dicho bien título y artista; fg = además se ha llevado la ficha (con 5 ya no caben más)
 const da=t=>{const e=S.teams[t],fg=e.f<MAXF;S.res[t]={...S.res[t],fi:true,fg};if(fg)e.f++};
 const add=(t,i)=>{t.line.push(i);t.line.sort((a,b)=>SONGS[a].y-SONGS[b].y)};
-const ronda=()=>{S.cur=draw1();S.pick={};S.guess={};S.env=[];S.orden=[];S.res={};S.ron++;S.sn++;S.fase='juego'};
+const ronda=()=>{S.cur=draw1();S.pick={};S.guess={};S.env=[];S.orden=[];S.res={};S.ron++;S.sn++;S.vel=Math.random()<.5?1.06:.943;S.fase='juego'};
 // ¿Ha escrito bien título y artista? Tolera una errata por palabra
 const lev=(a,b)=>{let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]};
 const acierta=(txt,s)=>{const w=nor(txt||'').split(' ').filter(Boolean),hay=x=>w.some(y=>x===y||x.length>3&&lev(x,y)<2);
@@ -3580,7 +3584,8 @@ ${S.indi?'':`<details ${S.names?'open':''}><summary>Sortear parejas o tríos</su
 <div class="row">${chip('size',2,'Parejas',S.size===2)}${chip('size',3,'Tríos',S.size===3)}<button class="dark" data-a="sorteo">Sortear</button></div><p id="aviso" role="status">Cada equipo elegirá luego el suyo en el móvil.</p></details>`}</section>
 <section class="pan"><h2>Modo</h2><div class="row">${chip('modo','todos','Todos a la vez',S.modo==='todos')}${chip('modo','turnos','Por turnos, con robos',S.modo==='turnos')}</div>
 <h2>Canciones</h2><div class="row">${Object.entries(MAZOS).map(([k,m])=>chip('mazo',k,m[0],S.mazo===k)).join('')}</div><p>${n} canciones en este mazo.</p>
-<h2>Cartas para ganar</h2><div class="row">${[5,7,10].map(g=>chip('goal',g,g,S.goal===g)).join('')}</div></section>${reglas}</div></div>`},
+<h2>Cartas para ganar</h2><div class="row">${[5,7,10].map(g=>chip('goal',g,g,S.goal===g)).join('')}</div>
+<h2>Anti-Shazam</h2><div class="row">${chip('anti',1,'Activado',S.anti)}${chip('anti',0,'Desactivado',!S.anti)}</div><p>${S.anti?'Las canciones suenan un poco más agudas o más graves para que las apps no las reconozcan. Al dar la vuelta suena la original.':'Las canciones suenan tal cual: Shazam puede reconocerlas.'}</p></section>${reglas}</div></div>`},
 juego(){if(S.solo){const e=S.teams[0],p=S.pick[0],G=g=>`<button class="gap ${p===g?'set':''}" data-a="pong" data-v="${g}" aria-pressed="${p===g}"><b>${p===g?'✓':'+'}</b>${esc((p===g?'Aquí · ':'')+hueco(g,e.line))}</button>`;
 return cab('¿De qué año es?',`Canción ${S.sn} &nbsp; ${e.line.length} de ${S.goal} cartas &nbsp; ${coins(e.f)}`)+`<div class="dos"><div class="col"><section class="pan">${plato(S.ron)}<p id="est" class="msg" role="status"></p><div class="row"><button data-a="nosuena">No suena: otra canción</button></div></section></div>
 <div class="col"><section class="pan"><h2>¿Qué canción es?</h2><label for="sg">Escribe título y artista para ganar 1 ficha</label><input id="sg" maxlength="120" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(S.guess[0]||'')}"></section>
@@ -3607,13 +3612,13 @@ let ult='';const render=top=>{if(parada)return;festeja();navidad(S.mazo==='nav')
  if(h!==ult){const f=document.activeElement,k=f?.dataset?.a,v=f?.dataset?.v,id=f?.id,p=f?.selectionStart;const mism=app.dataset.f===S.fase,vi=$('tuto'),va=vi&&!vi.paused;app.innerHTML=ult=h;if(mism&&vi?.currentTime&&$('tuto')){$('tuto').replaceWith(vi);if(va)vi.play().catch(()=>{})}app.dataset.f=S.fase;app.className='ancho'+(mism?'':' entra');
   if(mism)app.querySelectorAll('details').forEach((x,i)=>{if(d[i])x.open=true});
   if(id==='names'&&$('names')){$('names').focus();$('names').setSelectionRange(p,p)}else if(k)[...app.querySelectorAll('[data-a]')].find(x=>x.dataset.a===k&&x.dataset.v===v)?.focus({preventScroll:true})}
- Fondo.tema(S.fase==='sala'?0:S.ron);window.E3D?.monta();guardar(KEY,S);carga();estado();manda();if(top)scrollTo(0,0)};
+ Fondo.tema(S.fase==='sala'?0:S.ron);window.E3D?.monta();guardar(KEY,S);tono(au,velo());carga();estado();manda();if(top)scrollTo(0,0)};
 // Canción de la victoria en solitario: la pone esta pantalla después de los aplausos
 const vicH=new Audio();let vicN=0;vicH.loop=true;
 const ganaSolo=async()=>{const n=++vicN,nav=S.mazo==='nav',ap=id=>jsonp('https://itunes.apple.com/lookup?id='+id+'&country=ES').then(d=>d.results[0].previewUrl),de=id=>jsonp('https://api.deezer.com/track/'+id+'?output=jsonp').then(d=>d.preview);
  const fin=new Promise(k=>{apH.addEventListener('ended',k,{once:true});setTimeout(k,5500)});let u;for(const f of nav?[()=>de(788326),()=>ap(208091125)]:[()=>ap(1470231455),()=>de(373784891)]){try{u=await f();if(u)break}catch{}}
  await fin;if(u&&n===vicN&&S.solo&&S.fase==='fin'&&!parada){vicH.src=u;vicH.play().catch(()=>{})}};
-const A={indi(v){S.indi=v==='1'},
+const A={indi(v){S.indi=v==='1'},anti(v){S.anti=v==='1'},
 solo(){for(const x of[au,vicH])if(!x.src){x.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';x.play().catch(()=>{})} // el toque da permiso para que luego suene sin tocar nada
  if(!S.solo){S.antes={teams:S.teams,dev:S.dev,modo:S.modo};S.solo=true}S.modo='todos';S.dev={};S.teams=[{n:'Tú',f:2,line:[]}];S.sn=0;S.nuevo=false;return A.empezar()},
 pong(v){S.pick={0:v==='buy'?v:+v};S.orden=[0]},
@@ -3671,7 +3676,7 @@ for(const e of['play','pause'])vic.addEventListener(e,vtxt);
 // La canción también suena en el móvil, pero solo si el equipo le da a su botón, y a su aire: no sigue al ordenador.
 // Se descarga entera en cuanto sale para que empiece al momento y no se corte
 const can=new Audio();can.preload='auto';let cu=null,cb=null;
-const sincro=()=>{const u=P?.u&&P.teams[P.dev?.[yo]]?P.u:null;if(u===cu)return;
+const sincro=()=>{const u=P?.u&&P.teams[P.dev?.[yo]]?P.u:null;tono(can,P?.vel||1);if(u===cu)return;
  cu=u;can.pause();if(cb)URL.revokeObjectURL(cb);cb=null;can.removeAttribute('src');if(!u)return;
  fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>{if(cu!==u||can.getAttribute('src'))return;cb=URL.createObjectURL(new Blob([d],{type:/\.m4a|\.aac|\.mp4/.test(u)?'audio/mp4':'audio/mpeg'}));can.src=cb}).catch(()=>{})};
 const oir=()=>{if(!cu)return;if(!can.paused)return can.pause();if(!can.getAttribute('src'))can.src=cu;if(can.ended)can.currentTime=0;can.play().catch(()=>{})};
