@@ -3497,12 +3497,12 @@ const red=(sala,oye,alConectar)=>{const cs=BROKERS.map(u=>{const c=mqtt.connect(
  return{di:(t,d)=>{const m=JSON.stringify(d);cs.forEach(c=>c.connected&&c.publish('lacarab/'+sala+'/'+t,m))},ok:()=>cs.some(c=>c.connected)}};
 const marcador=(s,yo)=>`<div class="score">${s.teams.map((e,i)=>`<div class="eqp ${(yo??(s.modo==='turnos'?s.turn:-1))===i?'on':''}" style="--c:${EQ[i%8]}">${vin(i)}<strong>${esc(e.n)} · ${e.line.length}/${s.goal}</strong>${coins(e.f)}<span class="pista">${Array.from({length:s.goal},(_,k)=>`<i class="${k<e.line.length?'x':''}"></i>`).join('')}</span></div>`).join('')}</div>`;
 const ganan=s=>{const m=Math.max(...s.teams.map(t=>t.line.length));return s.teams.filter(t=>t.line.length===m).map(t=>t.n)};
-const video='<video id="tuto" src="tutorial.mp4?v=3" poster="tutorial.jpg?v=3" controls playsinline preload="none" width="960" height="960" aria-label="Vídeo narrado y con subtítulos: Vini te explica cómo se juega"></video>';
+const video='<video id="tuto" src="tutorial.mp4?v=4" poster="tutorial.jpg?v=4" controls playsinline preload="none" width="960" height="960" aria-label="Vídeo narrado y con subtítulos: Vini te explica cómo se juega"></video>';
 const firma='<p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>';
 const reglas=`<details><summary>¿Cómo se juega?</summary>${video}</details>${firma}`;
 const vini=(p,c='')=>`<img class="vini ${c}" src="vini-${p}.webp?v=1" alt="" width="420" height="420">`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=28;
+const EDICION=29;
 // Al jugar cada uno por su cuenta, los textos pasan de «vosotros» a «tú»
 const SING=[['¿Qué equipo sois?','¿Quién eres?'],['Elegid el vuestro:','Elige tu nombre:'],['O cread uno nuevo','O entra con otro nombre'],['Poned vuestro nombre','Pon tu nombre'],['Nombre del equipo','Nombre'],['Estáis dentro','Estás dentro'],['Este no es mi equipo','Este no soy yo'],['Vuestra línea','Tu línea'],['Tocad el hueco de vuestra línea','Toca el hueco de tu línea'],['Podéis cambiarla','Puedes cambiarla'],['Os lleváis la carta','Te llevas la carta'],['¡Habéis ganado!','¡Has ganado!'],['¡Carta para vosotros!','¡Carta para ti!'],['ficha para vosotros','ficha para ti'],['¿Robáis a','¿Robas a'],['Si creéis que falla, tocad','Si crees que falla, toca'],['No os quedan','No te quedan'],['Mejor no robamos','Mejor no robo'],['podréis robar','podrás robar'],['Ya os intentan','Ya te intentan'],['Si la cambiáis, pasáis','Si la cambias, pasas'],['Vais ','Vas '],['Ya tenéis','Ya tienes'],['gastad alguna','gasta alguna'],['Escribid título','Escribe título'],['Colocad la canción en vuestro móvil','Colocad la canción, cada uno en su móvil']];
 const sing=(s,si)=>si?SING.reduce((h,[x,y])=>h.replaceAll(x,y),s):s;
