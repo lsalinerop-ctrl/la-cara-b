@@ -3478,7 +3478,7 @@ const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres
 <li>Escribid el título y el artista y pulsad Enviar: si están bien, ganáis 1 ficha. Por turnos, primero cuenta el equipo que juega; si falla o no escribe, la ficha es para el primero de los demás que envió la buena.</li>
 <li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details><p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=21;
+const EDICION=22;
 const sala0=/^#sala-([a-z0-9]{6,20})$/.exec(location.hash)?.[1];
 sala0?movil(sala0):pantalla();
 addEventListener('hashchange',()=>location.reload());
@@ -3625,19 +3625,27 @@ const celebra=async si=>{if(si===vOn)return;vOn=si;if(!si){apl=apd=false;vic.pau
  for(let i=0;i<20&&ab&&typeof ab!=='string'&&vOn;i++)await new Promise(k=>setTimeout(k,100));if(!vOn)return;fiesta();
  for(let i=0;i<6&&vOn&&!vb;i++){await baja();if(!vb)await new Promise(k=>setTimeout(k,3000))}};
 for(const e of['play','pause'])vic.addEventListener(e,vtxt);
-// La canción también suena en el móvil, a la vez que en el ordenador. Se descarga entera para poder saltar
-// al segundo exacto; luego se corrige el desfase acelerando o frenando un poquito, sin cortes
-const can=new Audio();can.preload='auto';let cu=null,cb=null,mudo=!!leer('carab-mudo'),toque=false,salto=0;
-const meta=()=>rit.t+(Date.now()+des-rit.h)/1000;
-const sincro=()=>{const u=!mudo&&!document.hidden&&P?.u&&P.dev?.[yo]!=null&&P.teams[P.dev[yo]]?P.u:null;
- if(P?.u&&P.u!==cu){cu=P.u;can.pause();if(cb)URL.revokeObjectURL(cb);cb=null}
- if(u&&cb===null){cb='';const pon=x=>{if(cu!==u){if(x!==u)URL.revokeObjectURL(x);return}cb=x;can.src=x;salto=0;sincro()};
+// La canción también suena en el móvil, a la vez que en el ordenador. Se descarga entera, se coloca en su segundo
+// al empezar (con un solo retoque) y luego se deja en paz: cada salto o cambio de velocidad se oye como un corte
+const can=new Audio();can.preload='auto';let cu=null,cb=null,mudo=!!leer('carab-mudo'),toque=false,cero=null,otro=0,otroN=0,arr=.05,ret=0,mal=0,ult1=0,fin1=false;
+const meta=()=>(Date.now()-cero)/1000;
+can.addEventListener('ended',()=>{fin1=true});
+const coloca=x=>{ult1=Date.now();mal=0;try{can.currentTime=Math.max(0,x)}catch{}};
+const sincro=()=>{const u=!mudo&&P?.u&&P.dev?.[yo]!=null&&P.teams[P.dev[yo]]?P.u:null;
+ if(P?.u&&P.u!==cu){cu=P.u;can.pause();if(cb)URL.revokeObjectURL(cb);cb=null;cero=null}
+ if(u&&cb===null){cb='';const pon=x=>{if(cu!==u){if(x!==u)URL.revokeObjectURL(x);return}cb=x;can.src=x;fin1=false;sincro()};
   fetch(u).then(x=>{if(!x.ok)throw 0;return x.arrayBuffer()}).then(d=>pon(URL.createObjectURL(new Blob([d],{type:/\.m4a|\.aac|\.mp4/.test(u)?'audio/mp4':'audio/mpeg'})))).catch(()=>pon(u))}
- if(!u||!cb||!rit?.on){if(cb&&!can.paused)can.pause();return}
- const m=meta();if(can.duration&&m>=can.duration-.15)return;
- if(can.paused){try{can.currentTime=Math.max(0,m)}catch{}can.play().then(()=>{if(toque){toque=false;pinta()}}).catch(e=>{if(e.name==='NotAllowedError'&&!toque){toque=true;pinta()}});return}
- const f=can.currentTime-m;if(Math.abs(f)>.3){if(Date.now()-salto>1500){salto=Date.now();can.playbackRate=1;can.currentTime=Math.max(0,m+.03)}}else can.playbackRate=Math.abs(f)<.02?1:1-Math.max(-.05,Math.min(.05,f*.4))};
-setInterval(sincro,400);document.addEventListener('visibilitychange',sincro);
+ if(!u||!cb||!rit?.on){if(cb&&!can.paused)can.pause();cero=null;return}
+ // cuándo empezó la canción según el ordenador; solo se cambia si dos avisos seguidos dicen que se ha movido de verdad
+ const z=rit.h-des-rit.t*1000;if(cero===null){cero=z;ret=0;fin1=false}
+ else if(Math.abs(z-cero)>900){if(otroN!==N){otro=otroN&&Math.abs(z-otro.z)<400?{z,v:otro.v+1}:{z,v:1};otroN=N;if(otro.v>1){cero=z;otroN=0;ret=0;fin1=false;if(!can.paused)coloca(meta()+arr)}}}else otroN=0;
+ const m=meta();if(fin1||can.duration&&m>=can.duration-.15)return;
+ if(can.paused){coloca(m+arr);can.play().then(()=>{if(toque){toque=false;pinta()}}).catch(e=>{if(e.name==='NotAllowedError'&&!toque){toque=true;pinta()}});return}
+ const f=can.currentTime-m,h=Date.now()-ult1;if(h<500||can.seeking)return;
+ // un retoque al empezar; después, solo si lleva 2 segundos desfasada más de 1 segundo
+ if(!ret){ret=1;if(Math.abs(f)>.09&&Math.abs(f)<3){arr=Math.max(0,Math.min(.8,arr-f));coloca(meta()+arr)}else if(Math.abs(f)>=3)coloca(meta()+arr);return}
+ mal=Math.abs(f)>1?mal+1:0;if(mal>4&&h>8000)coloca(m+arr)};
+setInterval(sincro,400);
 // el primer toque en la pantalla da permiso para que suene después sin tocar nada
 document.addEventListener('click',()=>{if(!can.src){can.src='data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YUAGAACA'+'gICA'.repeat(532)+'gICA';can.play().catch(()=>{if(!cb)can.removeAttribute('src')})}else sincro()},true);
 const bson=()=>`<button data-a="mudo" aria-pressed="${!mudo&&!toque}">${mudo?'🔇 Sin sonido en este móvil':toque?'🔈 Tocad para que suene aquí':'🔊 Suena en este móvil'}</button>`;
