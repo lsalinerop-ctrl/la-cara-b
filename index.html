@@ -3478,7 +3478,7 @@ const reglas=`<details><summary>¿Cómo se juega?</summary><p class="msg">¿Eres
 <li>Escribid el título y el artista y pulsad Enviar: si están bien, ganáis 1 ficha. Por turnos, primero cuenta el equipo que juega; si falla o no escribe, la ficha es para el primero de los demás que envió la buena.</li>
 <li>Con 3 fichas os lleváis la carta sin tener que acertar.</li></ol></details><p class="firma">© 2026 TR Studios. Juego creado por Lucas Salinero Pradillo.</p>`;
 // Los móviles con una versión más vieja que la del ordenador se recargan solos
-const EDICION=23;
+const EDICION=24;
 const sala0=/^#sala-([a-z0-9]{6,20})$/.exec(location.hash)?.[1];
 sala0?movil(sala0):pantalla();
 addEventListener('hashchange',()=>location.reload());
@@ -3518,7 +3518,6 @@ function recibe(m){if(parada)return;const id=typeof m.id==='string'&&m.id.slice(
    else if(m.g===null){delete S.pick[t];S.orden=S.orden.filter(x=>x!==t)}
    else if(e.f>0&&Number.isInteger(S.pick[S.turn])&&Number.isInteger(m.g)&&m.g>=0&&m.g<=S.teams[S.turn].line.length&&!Object.entries(S.pick).some(([k,g])=>+k!==t&&g===m.g)){S.pick[t]=m.g;S.orden=S.orden.filter(x=>x!==t).concat(t)}}
   if(m.a==='dice'&&typeof m.x==='string'){const x=m.x.trim().slice(0,120);if(x!==S.guess[t]){S.env=S.env.filter(k=>k!==t);if(x){S.guess[t]=x;S.env.push(t)}else delete S.guess[t]}}
-  if(m.a==='musica'&&act)toca();
   if(m.a==='cambia'&&S.modo==='turnos'&&act&&e.f>0&&!S.orden.length){mark();e.f--;ronda()}}
  render()}
 const au=new Audio();au.preload='auto';let snd={i:null,st:'',link:''};
@@ -3652,7 +3651,7 @@ const pinta=()=>{const t=P.dev?.[yo],e=P.teams[t];navidad(P.nav);if(vnav!==!!P.n
  if(P.fase==='sala')a=cab(esc(e.n),'Estáis dentro. Empezamos en cuanto lo diga la pantalla principal.')+`<div class="plato on">${tres('toca','data-d="auto"')}<div class="disc spin"><b>♪</b></div><svg class="brazo" viewBox="0 0 60 260" aria-hidden="true"><circle cx="37" cy="36" r="22" fill="#e8d3b4"/><path d="M37 36v128l-20 52" fill="none" stroke="#f7ead3" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 200l-14 38 14 5 14-38z" fill="#22143a"/><circle cx="37" cy="36" r="9" fill="#22143a"/></svg><span class="eq"><i></i><i></i><i></i><i></i></span></div><div class="row"><button data-a="fuera">Este no es mi equipo</button></div>${reglas}`;
  if(P.fase==='juego'){dice=true;const col=P.teams[P.turn];
   a=cab(esc(e.n),`${e.line.length} de ${P.goal} cartas &nbsp; ${coins(e.f)}`);
-  a+=`<div class="row">${act?`<button data-a="musica">${P.son?'Parar en el ordenador':'Poner en el ordenador'}</button>`:''}${bson()}</div>`;
+  a+=`<div class="row">${bson()}</div>`;
   if(act){const bloq=T&&Object.keys(P.pick).some(k=>+k!==t);
    z=`<h2>${sel!=null?(sel==='buy'?'Os lleváis la carta':'Colocada'):'¿Dónde va?'}</h2><p>${bloq?'Ya os intentan robar: no se puede cambiar.':sel!=null?'Podéis cambiarla hasta que se dé la vuelta.':'Tocad el hueco de vuestra línea.'}</p>${b0(e.line,sel,{},bloq)}
    <div class="row"><button data-a="buy" aria-pressed="${sel==='buy'}" ${e.f<3||bloq?'disabled':''}>Comprar carta (3 fichas)</button>${T?`<button data-a="cambia" ${e.f<1||sel!=null?'disabled':''}>Cambiar canción (1 ficha)</button>`:''}</div>`}
@@ -3673,7 +3672,7 @@ const pon=g=>{mio={g};di({a:'pon',g,ron:P.ron});pinta()};
 app.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||!P)return;const a=b.dataset.a,v=+b.dataset.v;despierto();
  if(a==='entra')di({a,t:v});if(a==='crea'){const n=$('nom').value.trim();n?di({a:'entra',n}):$('nom').focus()}
  if(a==='mudo')oir();if(a==='vic')!vic.paused?vic.pause():apd?suenaV():fiesta();if(a==='fuera'){P.dev={};pinta()}
- if(a==='pon')pon(v);if(a==='buy')pon('buy');if(a==='noroba')pon(null);if(a==='musica'||a==='cambia')di({a,ron:P.ron})});
+ if(a==='pon')pon(v);if(a==='buy')pon('buy');if(a==='noroba')pon(null);if(a==='cambia')di({a,ron:P.ron})});
 $('gx').addEventListener('input',()=>P&&estadoDice(P.dev?.[yo]));$('gx').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();envia()}});$('genv').addEventListener('click',envia);
 }
 }
